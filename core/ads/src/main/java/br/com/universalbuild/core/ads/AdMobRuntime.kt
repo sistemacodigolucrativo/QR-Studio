@@ -66,8 +66,13 @@ object AdMobRuntime {
                         ConsentInformation.PrivacyOptionsRequirementStatus.REQUIRED
                     if (consent.canRequestAds()) initializeSdk(activity)
                 }
+                // Existing consent may already permit ads while the form is processed.
+                if (consent.canRequestAds()) initializeSdk(activity)
             },
-            { mutableReady.value = false }
+            {
+                // UMP can reuse valid consent from a prior session if its refresh fails.
+                if (consent.canRequestAds()) initializeSdk(activity)
+            }
         )
     }
 
