@@ -1,5 +1,8 @@
 # Changelog
 
+## [Não lançado] — Intersticial premiado (Beta), 04/12/2026
+- Sexto formato opcional, introdução com recusa, alternância e cooldown compartilhados, exclusão de fullscreen, mesma carteira de 1 Coin por callback. Nativo demonstrado; saldo zero anterior e status bar pendentes de investigação. CI e homologação do novo formato pendentes. [Progresso](docs/PROGRESSO-IMPLEMENTACOES.md).
+
 ## [Não lançado] — Native avançado (04/12/2026)
 - Novo slot NativeAdView/MediaView, tema e atribuição, consentimento e descarte, configuração opcional v1. Sem Coins. CI e homologação física pendentes. [Progresso](docs/PROGRESSO-IMPLEMENTACOES.md).
 

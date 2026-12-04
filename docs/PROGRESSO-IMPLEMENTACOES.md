@@ -1,5 +1,22 @@
 # Progresso e últimas implementações — ecossistema Universal Build / Base Kotlin / QR Studio
 
+## Atualização incremental — Intersticial Premiado (Beta) — 04/12/2026
+
+**Etapa atual:** seis formatos implementados em branches, cinco demonstrados no QR Studio. Intersticial premiado aguarda CI e homologação física. Não confundir código implementado, CI, aprovação física, merge e distribuição. Os snapshots anteriores abaixo são históricos.
+
+| Projeto | Revisão funcional antes dos commits documentais | PR empilhada sobre Native |
+|---|---|---|
+| Base Kotlin | 7cdb22654aaf4aecf26e3f0381576f22c372e3ea | [#18](https://github.com/sistemacodigolucrativo/Kotlin-Master-Boilerplate/pull/18) |
+| QR Studio | 865261472465021edb01b5c90663fdc97c9bb43c | [#19](https://github.com/sistemacodigolucrativo/QR-Studio/pull/19) |
+| Universal Build | d58a2dbd8f74d06e6e85c922b37f7d59b38bcec7 | [#17](https://github.com/sistemacodigolucrativo/Universal-Build/pull/17) |
+
+Verificados 46/46 blobs de core idênticos. JSON v1 opcional `rewardedInterstitial`; QR Studio seis IDs live ativos, unidade nova final 1533723188, Base off sem IDs próprios. ID de demonstração 5354046379. O novo formato compartilha três transições elegíveis e intervalo mínimo configurável (120s padrão) com Interstitial comum. Alterna com ele quando ambos disponíveis, primeiro premiado; sem substituição após recusa. Introdução Pular/Assistir sem temporizador, recompensa 1 Coin após callback, deduplicação, cache 55min, UMP, reserva contra sobreposição e cancelamento da introdução ao sair. Separação 30s após outros fullscreen para transições naturais. Sem alteração da carteira persistente, chave, saldo inicial, débito ou limites do produto. A Base disponibiliza API genérica; QR usa Novo QR Code. 
+
+**Nativo demonstrado:** captura de 04/12/2026 07:17 mostra Publicidade, AdChoices, vídeo, CTA e banner. Build Native PROD [47312715156](https://github.com/sistemacodigolucrativo/QR-Studio/actions/runs/47312715156), sucesso, artifact 15829593465 disponível na consulta. Saldo visível 0 Coins vs 3 anteriormente; motivo não confirmado (não presumir desinstalação nem regressão). Cabeçalho sobre barra de status também observado. Investigar ambos separadamente; não alterados nesta etapa.
+
+**CI e APK:** Universal Build [47315644579](https://github.com/sistemacodigolucrativo/Universal-Build/actions/runs/47315644579) aprovado. Android gates Base 47315553871, QR 47315461682 iniciados; consultar status atualizado. [Build físico PROD assinado 47315728714](https://github.com/sistemacodigolucrativo/QR-Studio/actions/runs/47315728714), fonte 72d1049e2e77f80526947dc08223b598a029364d, release-apk/prod; conclusão/artefato ainda não confirmados ao criar este registro. Testar exclusivamente com dispositivo de teste AdMob. Recusa sem crédito/anúncio substituto, aceitação e +1 pelo callback, fechamento antes de earn sem crédito, persistência/reinstalação compatível, rotação e retorno, alternância e cooldown, conflito de formatos, no-fill. Consolidar somente com autorização e gates finais, de baixo para cima, sem merge de YAML temporário. Nenhuma publicação Play ou Pages autorizada. Revisar depois continua válido.
+
+
 ## Atualização incremental — Native avançado (04/12/2026)
 
 O snapshot App Open abaixo permanece como registro histórico. A etapa atual é `implementation/admob-native`, empilhada sobre App Open nos três projetos. Progresso: quatro formatos demonstrados no QR Studio, quinto implementado e em homologação, Rewarded Interstitial não iniciado. Não considerar Native aprovado antes de CI e teste físico.
