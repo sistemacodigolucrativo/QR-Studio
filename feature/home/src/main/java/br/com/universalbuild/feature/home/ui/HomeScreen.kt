@@ -41,12 +41,7 @@ import br.com.universalbuild.feature.home.domain.QrMatrix
 import org.koin.androidx.compose.koinViewModel
 
 @Composable
-fun HomeRoute(
-    isExpanded: Boolean,
-    viewModel: HomeViewModel = koinViewModel(),
-    onNaturalBreak: () -> Unit = {},
-    nativeContent: @Composable () -> Unit = {}
-) {
+fun HomeRoute(isExpanded: Boolean, viewModel: HomeViewModel = koinViewModel(), onNaturalBreak: () -> Unit = {}, nativeContent: @Composable () -> Unit = {}) {
     val state by viewModel.uiState.collectAsState()
     val context = LocalContext.current
     HomeScreen(

@@ -10,7 +10,7 @@ import com.google.android.libraries.ads.mobile.sdk.nativead.MediaView
 import com.google.android.libraries.ads.mobile.sdk.nativead.NativeAd
 import com.google.android.libraries.ads.mobile.sdk.nativead.NativeAdView
 
-internal data class NativeCardColors(
+internal data class NativeAdCard(
     val surface: Int,
     val foreground: Int,
     val outline: Int,
@@ -37,13 +37,14 @@ internal fun createNativeCard(context: Context, ad: NativeAd): NativeAdView {
     return view
 }
 
-private fun NativeAdView.bindText(id: Int, value: String?): TextView =
-    findViewById<TextView>(id).apply {
+private fun NativeAdView.bindText(id: Int, value: String?): TextView {
+    return findViewById<TextView>(id).apply {
         text = value
         visibility = if (value.isNullOrBlank()) View.GONE else View.VISIBLE
     }
+}
 
-internal fun styleNativeCard(view: NativeAdView, colors: NativeCardColors) {
+internal fun styleNativeCard(view: NativeAdView, colors: NativeAdCard) {
     val density = view.resources.displayMetrics.density
     view.background = GradientDrawable().apply {
         setColor(colors.surface)

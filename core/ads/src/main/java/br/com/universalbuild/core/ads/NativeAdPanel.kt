@@ -68,7 +68,7 @@ fun NativeAdPanel(modifier: Modifier = Modifier) {
                     it.visibility = if (suppressed) View.INVISIBLE else View.VISIBLE
                     styleNativeCard(
                         it,
-                        NativeCardColors(
+                        NativeAdCard(
                             scheme.surface.toArgb(),
                             scheme.onSurface.toArgb(),
                             scheme.outline.toArgb(),
