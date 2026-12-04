@@ -5,12 +5,12 @@
   "units": {
     "banner": "ca-app-pub-6870241712967285/7411415601",
     "interstitial": "ca-app-pub-6870241712967285/3342995856",
-    "rewarded": ""
+    "rewarded": "ca-app-pub-6870241712967285/5053156639"
   },
   "enabled": {
     "banner": true,
     "interstitial": true,
-    "rewarded": false
+    "rewarded": true
   },
   "interstitialCooldownSeconds": 120
 }
