@@ -14,7 +14,7 @@ O painel salva config/universal-build-admob.json em cada projeto Android. O Grad
 - Recompensado: AdMobRuntime.showRewardedAfterOptIn(activity, onEarned) requer opt-in e não credita moedas automaticamente. Para saldo real é necessário backend com SSV e idempotência.
 - Acesso às opções de privacidade é exibido quando UMP exigir.
 
-O QR Studio atualmente não possui uma transição que justifique um intersticial nem carteira de moedas. Portanto não há disparo automático desses formatos na tela de geração de QR Codes. As APIs nativas ficam prontas para futuras telas apropriadas.
+A Base Kotlin oferece o método de intersticial para transições naturais explicitamente sinalizadas pelo aplicativo derivado. O QR Studio usa a ação de iniciar um novo QR Code após o resultado anterior. Rewarded continua sem gatilho de carteira no QR Studio.
 
 ## Operação
 Selecione o projeto Android no Universal Build, salve IDs e formatos e faça nova compilação. A alteração no GitHub não atualiza APK já instalado. App ID permanece no AndroidManifest para UMP e é também passado programaticamente ao Next-Gen SDK.
@@ -41,3 +41,7 @@ A correção compartilhada usa `navigationBarsPadding()` no contêiner principal
 ### Build definitivo
 
 Após integração à branch principal, utilize o workflow existente `universal-build.yml`, quando disponível no projeto, com `build_target=release-apk`, `android_flavor=prod`, módulo `app` e Java 17. Preserve a configuração de assinatura. O gate de CI produz APK devDebug e AAB prodRelease sem assinatura: não confundir com o APK release assinado. Para testes publicitários, registre o dispositivo de teste e não clique em anúncios próprios. O workflow temporário de diagnóstico do QR Studio não faz parte da versão definitiva.
+
+## Intersticial — integração e testes
+
+O motor exige três transições naturais elegíveis por tentativa de exibição e respeita o intervalo configurado no Universal Build (120 segundos por padrão). O contador é local ao processo e não dispara anúncios por temporizador. O anúncio só pode aparecer quando pré-carregado, com consentimento UMP e Activity em foco; se não houver inventário, a transição continua normalmente. O cache é renovado quando necessário, e uma nova carga é solicitada ao fechar o anúncio. Use `showInterstitialAtNaturalBreak(activity)` exclusivamente em pontos de transição explícitos. A Base Kotlin não contém IDs comerciais de aplicativos derivados. No QR Studio, o gatilho é o botão Novo QR Code após um resultado, não a geração, abertura ou saída do aplicativo. Valide com anúncios de teste primeiro. A frequência de três transições é uma regra conservadora do motor; o intervalo continua configurável no painel existente.

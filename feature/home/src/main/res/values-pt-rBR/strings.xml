@@ -12,4 +12,5 @@
     <string name="qr_error_empty">Digite um conteúdo antes de gerar.</string>
     <string name="qr_error_too_long">Conteúdo muito longo (limite de 1024 bytes).</string>
     <string name="qr_error_generation">Não foi possível gerar esse QR Code.</string>
+    <string name="qr_new">Novo QR Code</string>
 </resources>

@@ -41,7 +41,11 @@ import br.com.universalbuild.feature.home.domain.QrMatrix
 import org.koin.androidx.compose.koinViewModel
 
 @Composable
-fun HomeRoute(isExpanded: Boolean, viewModel: HomeViewModel = koinViewModel()) {
+fun HomeRoute(
+    isExpanded: Boolean,
+    viewModel: HomeViewModel = koinViewModel(),
+    onNaturalBreak: () -> Unit = {}
+) {
     val state by viewModel.uiState.collectAsState()
     val context = LocalContext.current
     HomeScreen(
@@ -57,6 +61,10 @@ fun HomeRoute(isExpanded: Boolean, viewModel: HomeViewModel = koinViewModel()) {
                 putExtra(Intent.EXTRA_TEXT, payload)
             }
             context.startActivity(Intent.createChooser(intent, null))
+        },
+        onNewQr = {
+            viewModel.updateInput("")
+            onNaturalBreak()
         }
     )
 }
@@ -69,7 +77,8 @@ fun HomeScreen(
     onGenerate: () -> Unit,
     onOpenHistory: (String) -> Unit,
     onDeleteHistory: (String) -> Unit,
-    onShare: (String) -> Unit
+    onShare: (String) -> Unit,
+    onNewQr: () -> Unit = {}
 ) {
     Scaffold { innerPadding ->
         Column(
@@ -134,6 +143,13 @@ fun HomeScreen(
                         modifier = Modifier.fillMaxWidth()
                     ) {
                         Text(stringResource(R.string.qr_share_text))
+                    }
+                    OutlinedButton(
+                        onClick = onNewQr,
+                        enabled = !state.generating,
+                        modifier = Modifier.fillMaxWidth().testTag("qr-new")
+                    ) {
+                        Text(stringResource(R.string.qr_new))
                     }
                 }
                 HorizontalDivider()

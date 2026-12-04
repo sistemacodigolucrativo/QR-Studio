@@ -1,6 +1,8 @@
 package br.com.universalbuild.core.ads
 
 import android.app.Activity
+import android.os.Handler
+import android.os.Looper
 import android.os.SystemClock
 import android.util.Log
 import com.google.android.libraries.ads.mobile.sdk.MobileAds
@@ -42,7 +44,11 @@ object AdMobRuntime {
     private var loadingRewarded = false
     private var interstitial: InterstitialAd? = null
     private var rewarded: RewardedAd? = null
-    private var lastInterstitialAt = 0L
+    private val interstitialFrequency = InterstitialFrequency()
+    private val mainHandler = Handler(Looper.getMainLooper())
+    private var interstitialLoadedAt = 0L
+    private var interstitialShowing = false
+    private const val INTERSTITIAL_CACHE_MS = 55 * 60 * 1000L
 
     val settings: AdMobConfig get() = config
 
@@ -120,27 +126,55 @@ object AdMobRuntime {
      * Enforces the minimum interval configured in Universal Build.
      */
     fun showInterstitialAtNaturalBreak(activity: Activity): Boolean {
-        if (!mutableReady.value || !config.interstitialEnabled) return false
-        val now = SystemClock.elapsedRealtime()
-        if (lastInterstitialAt != 0L &&
-            now - lastInterstitialAt < config.interstitialCooldownSeconds * 1000L
+        if (!mutableReady.value || !config.interstitialEnabled ||
+            interstitialShowing || Looper.myLooper() != Looper.getMainLooper() ||
+            activity.isFinishing || activity.isDestroyed || !activity.hasWindowFocus()
         ) {
             return false
         }
-        val ad = interstitial ?: return false
+        if (!UserMessagingPlatform.getConsentInformation(activity).canRequestAds()) return false
+        val now = SystemClock.elapsedRealtime()
+        interstitialFrequency.recordBreak()
+        if (interstitial != null && now - interstitialLoadedAt >= INTERSTITIAL_CACHE_MS) {
+            interstitial = null
+        }
+        val ad = interstitial
+        if (ad == null) {
+            preloadInterstitial()
+            return false
+        }
+        if (!interstitialFrequency.canShow(now, config.interstitialCooldownSeconds)) return false
+        return displayInterstitial(activity, ad, now)
+    }
+
+    private fun displayInterstitial(activity: Activity, ad: InterstitialAd, now: Long): Boolean {
         interstitial = null
+        interstitialShowing = true
+        interstitialFrequency.recordAttempt(now)
         ad.adEventCallback = object : InterstitialAdEventCallback {
             override fun onAdDismissedFullScreenContent() {
-                activity.runOnUiThread { preloadInterstitial() }
+                activity.runOnUiThread { finishInterstitial() }
             }
 
             override fun onAdFailedToShowFullScreenContent(error: FullScreenContentError) {
-                activity.runOnUiThread { preloadInterstitial() }
+                Log.w("UniversalAds", "Interstitial show failed: $error")
+                activity.runOnUiThread { finishInterstitial() }
             }
         }
-        lastInterstitialAt = now
-        ad.show(activity)
-        return true
+        return runCatching {
+            Log.i("UniversalAds", "Interstitial show requested")
+            ad.show(activity)
+            true
+        }.getOrElse {
+            Log.w("UniversalAds", "Interstitial show failed", it)
+            finishInterstitial()
+            false
+        }
+    }
+
+    private fun finishInterstitial() {
+        interstitialShowing = false
+        preloadInterstitial()
     }
 
     /**
@@ -170,23 +204,35 @@ object AdMobRuntime {
     }
 
     fun preloadInterstitial() {
+        if (Looper.myLooper() != Looper.getMainLooper()) {
+            mainHandler.post { preloadInterstitial() }
+            return
+        }
         if (!mutableReady.value || !config.interstitialEnabled ||
-            loadingInterstitial || interstitial != null
+            loadingInterstitial || interstitial != null || interstitialShowing
         ) {
             return
         }
         loadingInterstitial = true
+        Log.i("UniversalAds", "Interstitial request; mode=${config.mode}")
         InterstitialAd.load(
             AdRequest.Builder(config.interstitialId).build(),
             object : AdLoadCallback<InterstitialAd> {
                 override fun onAdLoaded(ad: InterstitialAd) {
-                    interstitial = ad
-                    loadingInterstitial = false
+                    mainHandler.post {
+                        interstitial = ad
+                        interstitialLoadedAt = SystemClock.elapsedRealtime()
+                        loadingInterstitial = false
+                        Log.i("UniversalAds", "Interstitial loaded")
+                    }
                 }
 
                 override fun onAdFailedToLoad(error: LoadAdError) {
-                    interstitial = null
-                    loadingInterstitial = false
+                    mainHandler.post {
+                        interstitial = null
+                        loadingInterstitial = false
+                        Log.w("UniversalAds", "Interstitial unavailable: ${error.code}")
+                    }
                 }
             }
         )

@@ -44,7 +44,10 @@ class MainActivity : ComponentActivity() {
                         .navigationBarsPadding()
                 ) {
                     Box(modifier = Modifier.weight(1f)) {
-                        MasterNavigation(isExpanded = widthClass >= WindowWidthSizeClass.Medium)
+                        MasterNavigation(
+                            isExpanded = widthClass >= WindowWidthSizeClass.Medium,
+                            onNaturalBreak = { AdMobRuntime.showInterstitialAtNaturalBreak(this@MainActivity) }
+                        )
                     }
                     val privacyRequired by AdMobRuntime.privacyOptionsRequired.collectAsState()
                     if (privacyRequired) {

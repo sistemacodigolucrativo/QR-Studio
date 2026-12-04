@@ -4,12 +4,12 @@
   "appId": "ca-app-pub-6870241712967285~2486391982",
   "units": {
     "banner": "ca-app-pub-6870241712967285/7411415601",
-    "interstitial": "",
+    "interstitial": "ca-app-pub-6870241712967285/3342995856",
     "rewarded": ""
   },
   "enabled": {
     "banner": true,
-    "interstitial": false,
+    "interstitial": true,
     "rewarded": false
   },
   "interstitialCooldownSeconds": 120
