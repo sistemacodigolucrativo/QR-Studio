@@ -1,5 +1,12 @@
 # Progresso e últimas implementações — ecossistema Universal Build / Base Kotlin / QR Studio
 
+## Ajuste de economia — 04/12/2026
+
+Regra aprovada: Rewarded comum +1 Coin; Intersticial Premiado +5 Coins após o evento de recompensa. Os demais formatos não creditam Coins. A carteira existente, a chave de persistência, os saldos anteriores e a frequência não são modificados. Crédito positivo atômico, prevenção de overflow, persistência antes de publicar, deduplicação por anúncio. Introdução e confirmação do Intersticial Premiado exibem 5 Coins; caso os metadados de recompensa do SDK sejam diferentes de 5 / Coin, o app registra divergência e honra os 5 Coins prometidos após callback válido. O responsável precisa configurar o bloco AdMob final 1533723188 com quantidade 5 e item Coin; a captura anterior mostrava 1 5Coin e o estado remoto corrigido ainda não foi verificado. Universal Build não altera o painel AdMob; não houve mudança funcional no console. Nenhum resgate ou limite de QR implementado.
+
+Fonte funcional: Base 7c58e423501a03f6fcf272d2e68ccb896d9aec4b, QR a6770f127e33949a26417bdcdfe6567e334dc811; 46/46 blobs de core idênticos. Três testes novos: acúmulo misto +1/+5 e reabertura simulada, crédito único de 5 apesar de callback repetido, overflow/valor inválido/falha de persistência. CI Android pendente no momento do registro. [APK PROD assinado corrigido — run 47320241445](https://github.com/sistemacodigolucrativo/QR-Studio/actions/runs/47320241445), fonte 9dc317af2997c079f84b95a4972480a5ac7ac99a, conclusão e artifact a confirmar. Testar em dispositivo cadastrado como teste: anotar saldo, recusar introdução sem crédito, aceitar e confirmar +5, Rewarded comum +1, reabrir sem perder saldo. A diferença 3→0 observada na versão Native continua sem causa confirmada, assim como a sobreposição da barra de status. Não mesclar ou publicar sem autorização. Todas as referências anteriores a +1 do Intersticial Premiado são históricas.
+
+
 ## Atualização incremental — Intersticial Premiado (Beta) — 04/12/2026
 
 **Etapa atual:** seis formatos implementados em branches, cinco demonstrados no QR Studio. Intersticial premiado aguarda CI e homologação física. Não confundir código implementado, CI, aprovação física, merge e distribuição. Os snapshots anteriores abaixo são históricos.
