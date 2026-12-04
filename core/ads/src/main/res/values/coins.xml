@@ -1,0 +1,8 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="coins_balance">Balance: %1$d Coins</string>
+    <string name="coins_watch">Watch ad (+1 Coin)</string>
+    <string name="coins_earned">You earned 1 Coin.</string>
+    <string name="coins_unavailable">Ad unavailable. Try again later.</string>
+    <string name="coins_save_failed">Could not save the reward.</string>
+</resources>

@@ -1,6 +1,7 @@
 package br.com.universalbuild.core.ads
 
 import android.app.Activity
+import android.content.Context
 import android.os.Handler
 import android.os.Looper
 import android.os.SystemClock
@@ -48,6 +49,9 @@ object AdMobRuntime {
     private val mainHandler = Handler(Looper.getMainLooper())
     private var interstitialLoadedAt = 0L
     private var interstitialShowing = false
+    private var rewardedShowing = false
+    private var rewardedLoadedAt = 0L
+    private var consentContext: Context? = null
     private const val INTERSTITIAL_CACHE_MS = 55 * 60 * 1000L
 
     val settings: AdMobConfig get() = config
@@ -59,6 +63,7 @@ object AdMobRuntime {
 
     fun start(activity: Activity) {
         if (!config.enabled || initialized) return
+        consentContext = activity.applicationContext
         val consent = UserMessagingPlatform.getConsentInformation(activity)
         Log.i("UniversalAds", "UMP consent update started; mode=${config.mode}")
         consent.requestConsentInfoUpdate(
@@ -127,7 +132,7 @@ object AdMobRuntime {
      */
     fun showInterstitialAtNaturalBreak(activity: Activity): Boolean {
         if (!mutableReady.value || !config.interstitialEnabled ||
-            interstitialShowing || Looper.myLooper() != Looper.getMainLooper() ||
+            interstitialShowing || rewardedShowing || Looper.myLooper() != Looper.getMainLooper() ||
             activity.isFinishing || activity.isDestroyed || !activity.hasWindowFocus()
         ) {
             return false
@@ -177,30 +182,62 @@ object AdMobRuntime {
         preloadInterstitial()
     }
 
-    /**
-     * Invoke only on explicit opt-in. Callback is NOT a verified coin credit.
-     * A real rewards wallet must use server-side verification and idempotency.
-     */
+    /** Show only after the user knowingly accepts the disclosed in-app reward. */
     fun showRewardedAfterOptIn(activity: Activity, onEarned: (Int, String) -> Unit): Boolean {
-        if (!mutableReady.value || !config.rewardedEnabled) return false
-        val ad = rewarded ?: return false
+        if (!mutableReady.value || !config.rewardedEnabled || rewardedShowing ||
+            interstitialShowing || Looper.myLooper() != Looper.getMainLooper() ||
+            activity.isFinishing || activity.isDestroyed || !activity.hasWindowFocus()
+        ) {
+            return false
+        }
+        if (!UserMessagingPlatform.getConsentInformation(activity).canRequestAds()) return false
+        if (rewarded != null && SystemClock.elapsedRealtime() - rewardedLoadedAt >= INTERSTITIAL_CACHE_MS) {
+            rewarded = null
+        }
+        val ad = rewarded
+        if (ad == null) {
+            preloadRewarded()
+            return false
+        }
+        return displayRewarded(activity, ad, onEarned)
+    }
+
+    private fun displayRewarded(activity: Activity, ad: RewardedAd, onEarned: (Int, String) -> Unit): Boolean {
         rewarded = null
+        rewardedShowing = true
+        val rewardOnce = RewardOnce()
+        val finishOnce = RewardOnce()
+        val finish = {
+            if (finishOnce.claim()) {
+                rewardedShowing = false
+                preloadRewarded()
+            }
+        }
         ad.adEventCallback = object : RewardedAdEventCallback {
             override fun onAdDismissedFullScreenContent() {
-                activity.runOnUiThread { preloadRewarded() }
+                activity.runOnUiThread { finish() }
             }
 
             override fun onAdFailedToShowFullScreenContent(error: FullScreenContentError) {
-                activity.runOnUiThread { preloadRewarded() }
+                Log.w("UniversalAds", "Rewarded show failed: $error")
+                activity.runOnUiThread { finish() }
             }
         }
         val listener = object : OnUserEarnedRewardListener {
             override fun onUserEarnedReward(item: RewardItem) {
-                activity.runOnUiThread { onEarned(item.amount, item.type) }
+                activity.runOnUiThread {
+                    if (rewardOnce.claim()) onEarned(item.amount, item.type)
+                }
             }
         }
-        ad.show(activity, listener)
-        return true
+        return runCatching {
+            ad.show(activity, listener)
+            true
+        }.getOrElse {
+            Log.w("UniversalAds", "Rewarded show failed", it)
+            finish()
+            false
+        }
     }
 
     fun preloadInterstitial() {
@@ -239,23 +276,39 @@ object AdMobRuntime {
     }
 
     fun preloadRewarded() {
-        if (!mutableReady.value || !config.rewardedEnabled ||
-            loadingRewarded || rewarded != null
+        if (Looper.myLooper() != Looper.getMainLooper()) {
+            mainHandler.post { preloadRewarded() }
+            return
+        }
+        val context = consentContext ?: return
+        if (!mutableReady.value || !config.rewardedEnabled || loadingRewarded ||
+            rewarded != null || rewardedShowing ||
+            !UserMessagingPlatform.getConsentInformation(context).canRequestAds()
         ) {
             return
         }
         loadingRewarded = true
+        Log.i("UniversalAds", "Rewarded request; mode=${config.mode}")
         RewardedAd.load(
             AdRequest.Builder(config.rewardedId).build(),
             object : AdLoadCallback<RewardedAd> {
                 override fun onAdLoaded(ad: RewardedAd) {
-                    rewarded = ad
-                    loadingRewarded = false
+                    mainHandler.post {
+                        loadingRewarded = false
+                        if (UserMessagingPlatform.getConsentInformation(context).canRequestAds()) {
+                            rewarded = ad
+                            rewardedLoadedAt = SystemClock.elapsedRealtime()
+                            Log.i("UniversalAds", "Rewarded loaded")
+                        }
+                    }
                 }
 
                 override fun onAdFailedToLoad(error: LoadAdError) {
-                    rewarded = null
-                    loadingRewarded = false
+                    mainHandler.post {
+                        rewarded = null
+                        loadingRewarded = false
+                        Log.w("UniversalAds", "Rewarded unavailable: ${error.code}")
+                    }
                 }
             }
         )
