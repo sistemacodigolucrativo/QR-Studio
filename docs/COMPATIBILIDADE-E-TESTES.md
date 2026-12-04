@@ -20,3 +20,7 @@
 | Banco e rede | migrações, offline, autorização e TLS quando os módulos forem usados |
 
 Não considerar plataformas nem ROMs testadas sem evidências de aparelhos. A base não pede permissões desnecessárias.
+
+## Monetização — snapshot 04/12/2026
+
+CI App Open 8/8 no ecossistema; 36/36 core idênticos. Os gates compilam teste instrumental, não executam em aparelho. Homologação física obrigatoriamente APK prodRelease assinado. Resultado observado e pendências por formato, Coins, dispositivo de teste, regressões e links de CI em [PROGRESSO-IMPLEMENTACOES.md](PROGRESSO-IMPLEMENTACOES.md). As verificações de outros dispositivos/ROMs acima continuam em aberto.

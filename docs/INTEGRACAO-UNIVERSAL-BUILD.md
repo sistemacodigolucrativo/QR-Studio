@@ -32,3 +32,13 @@ O motor exporta os contratos `UNIVERSAL_*` e `ANDROID_KEYSTORE_*` necessários p
 - Integração cross-repo: `.github/workflows/universal-build-integration.yml` executa `both-unsigned` usando o **mesmo motor** e deve concluir com APK dev e AAB prod.
 - O workflow não efetua login nem clica no console hospedado. A verificação visual e autenticada do painel deve ser feita no navegador do proprietário.
 - Assinatura com chaves reais e publicação Play Store são etapas separadas, não simuladas no smoke de teste.
+
+## Padrão de homologação vigente — 04/12/2026
+
+| Finalidade | build_target | android_flavor | Artefato |
+|---|---|---|---|
+| Homologação física | release-apk | prod | APK prodRelease assinado |
+| Verificação interna | apk | dev | APK devDebug |
+| Distribuição futura | aab | prod | AAB assinado; aprovação Play separada |
+
+No fluxo manual usar `project_dir=.`, `android_module=app`, `java_version=17`, branch funcional, secrets do aplicativo. Gate normal oferece APK debug + AAB unsigned, não entregar como release. App Open é extensão opcional v1 em PR do painel; ainda não está implantada no Pages. Ver [estado e evidências](PROGRESSO-IMPLEMENTACOES.md).

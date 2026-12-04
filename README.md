@@ -1,6 +1,8 @@
 # QR Studio — MVP 0.1.0
 
-Aplicativo Android derivado do Kotlin Master Boilerplate. A base mestre permanece intacta.
+Aplicativo Android derivado do Kotlin Master Boilerplate. O núcleo compartilhado foi sincronizado nas branches de desenvolvimento (36/36 arquivos idênticos), preservando a identidade e as funções próprias do QR Studio.
+
+**Estado atual (04/12/2026):** [progresso, mapeamento e últimas implementações](docs/PROGRESSO-IMPLEMENTACOES.md). Main com banner consolidado; branch `implementation/admob-app-open` com Banner, Interstitial, Rewarded + Coins e App Open funcionando no aparelho de homologação. Os três últimos formatos ainda não foram mesclados.
 
 ## Entrega inicial
 
@@ -18,21 +20,25 @@ Aplicativo Android derivado do Kotlin Master Boilerplate. A base mestre permanec
 - Compartilhar/exportar imagem (FileProvider), favoritos, categorias, formatos Wi-Fi/VCard.
 - Identidade visual e ícone próprios, testes reais e acessibilidade.
 - Configuração de assinatura release com chave do proprietário, políticas e envio AAB à Play.
-- Validar consentimento AdMob/Google UMP, formatos monetizados e políticas da Play Store.
+- Revisar consentimento AdMob/Google UMP, frequência, fechamento antecipado de Rewarded, ciclo de vida App Open, regressões e políticas Play Store; implementar Native avançado e Rewarded Interstitial separadamente.
 
-Os recursos de câmera e exportação de imagem ainda não estão implementados. **AdMob nativo existe nesta branch de integração**, com modo `off` por padrão. A `main` ainda pode conter a versão inicial sem AdMob; verificar a PR.
+Os recursos de câmera e exportação de imagem ainda não estão implementados. O QR Studio não limita a geração de QR Codes nem cobra Coins nesta etapa. A API de débito foi preparada para futuros resgates; 10 Coins por 10 gerações adicionais é exemplo de regra ainda não definida.
 
 ## AdMob e Universal Build
 
-Esta branch contém `:core:ads` nativo, Google UMP e `config/universal-build-admob.json` em `mode=off`. O painel Universal Build lê/grava a configuração **por branch**. Selecionar uma branch funcional é necessário para testar o QR Code + banner; não use automaticamente `main` enquanto o MVP e a integração estiverem em PRs.
+O módulo `:core:ads` usa SDK Next-Gen 1.7.0 e UMP 4.0.0. Na branch funcional `implementation/admob-app-open`, o JSON v1 está em modo live com quatro formatos ativos; na main somente banner está ativo. A Base Kotlin permanece off. O console salva a configuração por branch, não atualiza automaticamente um APK instalado. A opção App Open do painel ainda está em PR independente.
 
-Para testar banner demonstrativo, ver [experimento PR 8](https://github.com/sistemacodigolucrativo/QR-Studio/pull/8). `devDebug` usa unidades de teste oficiais; `prodRelease` não usa anúncios demonstrativos; App ID e unidades reais só entram quando o projeto estiver autorizado para `mode=live`. Intersticial e recompensado exigem pontos de exibição apropriados e validação antes de ativar.
+- Banner adaptativo no rodapé.
+- Interstitial no botão Novo QR Code após resultado: três transições elegíveis e intervalo de 120s entre tentativas.
+- Rewarded voluntário: 1 Coin por evento SDK; saldo acumulado local, persistente e visível. Nenhum outro formato concede Coins.
+- App Open: retorno quente após 60s em segundo plano, anúncio já carregado, intervalo 300s; 30s de separação dos anúncios em tela cheia e supressão do banner. Sem anúncio na primeira abertura a frio.
+- Native e Rewarded Interstitial: planejados, não implementados.
 
-[Contrato e limitações](docs/ADMOB-NATIVO.md) · [Console Universal Build](https://github.com/sistemacodigolucrativo/Universal-Build/blob/feat/console-admob-build-ux/docs/CONSOLE-UX-ADMOB-PROGRESSO.md).
+[Contrato e limites](docs/ADMOB-NATIVO.md) · [Rastreabilidade](docs/PROGRESSO-IMPLEMENTACOES.md) · [Universal Build](https://github.com/sistemacodigolucrativo/Universal-Build/blob/implementation/admob-app-open/docs/CONSOLE-UX-ADMOB-PROGRESSO.md).
 
 ## Como testar
 
-A pipeline do template executa verificações Android, testes de unidade, lint, compilação de APK devDebug e AAB prodRelease não assinado. Acompanhe a aba Actions. A assinatura de produção exige secrets próprios, nunca incluídos neste repositório.
+A pipeline executa validações de configuração, ktlint/detekt, testes unitários, lint, compilação de APK devDebug, APK prodRelease e AAB prodRelease sem assinatura; o gate disponibiliza debug e AAB unsigned. **Homologação física: sempre APK prodRelease assinado**, usando `release-apk` / `prod` na branch funcional, com aparelho registrado como teste no AdMob. Debug apenas CI/diagnóstico; AAB assinado apenas para futura distribuição. [Último APK App Open aprovado](https://github.com/sistemacodigolucrativo/QR-Studio/actions/runs/47304499101) (artifact 15826355794, expiração prevista 18/12/2026). Instale sobre versão compatível, sem limpar dados. Secrets próprios nunca incluídos no Git. Não há publicação Play comprovada.
 
 O template fonte é: https://github.com/sistemacodigolucrativo/Kotlin-Master-Boilerplate
 O painel de build é: https://sistemacodigolucrativo.github.io/Universal-Build/

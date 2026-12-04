@@ -1,5 +1,7 @@
 # AdMob nativo integrado ao Universal Build
 
+> **Estado em 04/12/2026:** [progresso e rastreabilidade atualizados](PROGRESSO-IMPLEMENTACOES.md). QR Studio em live com quatro formatos na branch App Open; main somente banner ativo. O responsável confirmou o funcionamento do App Open após instrução de retorno quente. Testes complementares e merges continuam pendentes. Homologação física sempre APK prodRelease assinado, com dispositivo de teste AdMob. Registros datados abaixo preservam o histórico.
+
 O painel salva config/universal-build-admob.json em cada projeto Android. O Gradle valida e converte as opções em BuildConfig e recursos Android.
 
 ## Modos
@@ -109,3 +111,7 @@ O novo formato opcional `appOpen` estende o contrato JSON v1; ausência da chave
 O motor tenta exibir somente em retorno quente à Activity principal, após pelo menos 60 s em segundo plano, com cache previamente disponível, consentimento válido, sem outro anúncio de tela cheia nem formulário de privacidade. O primeiro lançamento a frio não exibe nem espera anúncio. Intervalo entre tentativas App Open: 300 s; separação de outros anúncios de tela cheia e banner: 30 s após encerramento; parâmetros internos, não limites oficiais do Google. Retorno após clique no banner é excluído, assim como mudanças de configuração e saída do app. O banner é ocultado (sem destruí-lo) enquanto em segundo plano elegível e durante App Open, sendo restaurado após o intervalo. Cache limitado a 55 min, inferior ao máximo documentado de 4 h. Sem anúncio pronto, liberar a Activity e apenas pré-carregar para próxima oportunidade; nenhuma exibição tardia. Limites locais ao processo, sem persistência ainda. Revisar retorno de compartilhamentos, outras Activities, bloqueio de tela, consentimento alterado e apps Families (formato não permitido) antes de distribuição. Homologar com dispositivo de teste. Fontes: https://developers.google.com/admob/android/next-gen/app-open/single-load e https://support.google.com/admob/answer/9341964 .
 
 Evidência anterior: saldo de 3 Coins e banner visível no tema escuro em captura do QR Studio após ajuste visual. Permanecem pendentes fechamento antecipado de Rewarded, frequência física do Interstitial, backlog de conformidade e merge das implementações.
+
+## Estado após homologação App Open — 04/12/2026
+
+CI funcional aprovado nos três repos (8/8). APK prodRelease [47304499101](https://github.com/sistemacodigolucrativo/QR-Studio/actions/runs/47304499101), artifact 15826355794, concluído; responsável confirmou funcionamento após procedimento de retorno quente. Saldo 3 Coins observado na captura anterior; persistência relatada. Não assumir que toda exibição ou fechamento concede recompensa. Frequência, fechamento antecipado, casos de ciclo de vida e conformidade continuam em revisão. Política de privacidade revisada nesta branch para descrever os formatos e a carteira local; falta validar URL pública/in-app, Data safety e configurações efetivas de conta. Consultar [matriz atual](PROGRESSO-IMPLEMENTACOES.md) antes de qualquer merge.
