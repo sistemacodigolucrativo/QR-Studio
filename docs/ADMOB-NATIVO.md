@@ -25,3 +25,9 @@ https://developers.google.com/admob/android/next-gen/privacy
 https://developers.google.com/admob/android/next-gen/banner
 https://developers.google.com/admob/android/next-gen/interstitial/single-load
 https://developers.google.com/admob/android/next-gen/rewarded/single-load
+
+## Diagnóstico de release
+
+O runtime verifica `canRequestAds()` após iniciar a atualização UMP, após o formulário e também em caso de falha da atualização. O SDK somente inicializa com autorização UMP e a inicialização permanece protegida contra duplicidade.
+
+Em dispositivo registrado como teste, execute `adb logcat -v time -s UniversalAds Ads AndroidRuntime` e abra o aplicativo. A tag `UniversalAds` registra atualização UMP, autorização após o formulário ou erro, início e conclusão da inicialização, pedido de banner e sucesso ou código/mensagem de falha. Não publique logs de diagnóstico sem revisar seu conteúdo. `Banner loaded` comprova carregamento, não disponibilidade contínua de anúncios comerciais. Não clique em anúncios próprios.
