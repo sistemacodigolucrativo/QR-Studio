@@ -45,3 +45,46 @@ Após integração à branch principal, utilize o workflow existente `universal-
 ## Intersticial — integração e testes
 
 O motor exige três transições naturais elegíveis por tentativa de exibição e respeita o intervalo configurado no Universal Build (120 segundos por padrão). O contador é local ao processo e não dispara anúncios por temporizador. O anúncio só pode aparecer quando pré-carregado, com consentimento UMP e Activity em foco; se não houver inventário, a transição continua normalmente. O cache é renovado quando necessário, e uma nova carga é solicitada ao fechar o anúncio. Use `showInterstitialAtNaturalBreak(activity)` exclusivamente em pontos de transição explícitos. A Base Kotlin não contém IDs comerciais de aplicativos derivados. No QR Studio, o gatilho é o botão Novo QR Code após um resultado, não a geração, abertura ou saída do aplicativo. Valide com anúncios de teste primeiro. A frequência de três transições é uma regra conservadora do motor; o intervalo continua configurável no painel existente.
+
+
+## Homologação do Interstitial — 04/12/2026
+
+- Banner: funcional, homologado visualmente e consolidado nas branches principais.
+- Interstitial: implementação e CI aprovados; APK prodRelease assinado gerado no [workflow 47288814140](https://github.com/sistemacodigolucrativo/QR-Studio/actions/runs/47288814140). Exibição comercial em tela cheia comprovada por captura e retorno normal ao aplicativo confirmado pelo responsável. Teste físico do intervalo e nova exibição permanece pendente. Merge do Interstitial ainda pendente na data deste registro.
+- Rewarded: suporte nativo inicial existente, sem homologação funcional. Próximo formato previsto. App Open, Native e Rewarded Interstitial permanecem no roadmap.
+
+## Revisar depois — conformidade AdMob / Google Play
+
+Backlog da auditoria de 04/12/2026. As tarefas abaixo não foram implementadas nesta revisão documental. O funcionamento observado não constitui certificação de conformidade nem aprovação do Google. As prioridades indicam risco técnico; itens obrigatórios devem ser resolvidos antes de distribuição pública, independentemente da ordem de desenvolvimento dos formatos.
+
+### P0 — consentimento e tráfego inválido
+- [ ] Revisar o ciclo UMP: solicitar atualização a cada inicialização pertinente, inclusive quando o SDK já estiver inicializado; manter inicialização única; verificar canRequestAds() antes de novas solicitações e exibições; reavaliar o estado e a necessidade de acesso às opções de privacidade após callbacks de formulário e erros. Invalidar anúncios pré-carregados quando necessário para respeitar escolhas atualizadas. Não interpretar canRequestAds() como autorização universal de personalização.
+- [ ] Verificar mensagens de privacidade, regiões aplicáveis e configurações efetivas na conta AdMob; acesso ao painel não foi comprovado na auditoria.
+- [ ] Homologar com IDs de teste ou aparelho registrado como dispositivo de teste, inclusive em release. Não clicar em anúncios próprios, incentivar cliques ou produzir impressões artificiais/repetitivas com anúncios reais. Preservar dev/staging com IDs de teste e impedir publicação acidental de configurações de teste.
+
+### P1 — frequência, posicionamento e transparência
+- [ ] Persistir o intervalo de intersticiais além do ciclo do processo, com tratamento de reinício e mudanças de relógio. Hoje o contador e o timestamp são locais ao processo. Considerar limite complementar por aplicativo/bloco no painel AdMob; validar intervalo de 120 s e três transições após a tentativa. Esses valores são parâmetros internos, não exigências universais do Google; respeitar a política contra anúncios recorrentes (não mais de um intersticial por duas ações do usuário).
+- [ ] Revisar o gatilho Novo QR Code para garantir uma transição natural antes de iniciar a próxima tarefa, sem surpresa ou cliques acidentais. Não exibir na abertura/saída, durante geração, leitura, compartilhamento ou outra atividade em curso. Manter pré-carregamento e continuidade sem inventário. Verificar comportamento de fechamento conforme a política Google Play de anúncios invasivos (regra de 15 s e exceções aplicáveis); não interferir no controle nativo de fechamento.
+- [ ] Reforçar a separação entre banner e controles clicáveis, inclusive opções de privacidade e navegação do sistema; testar tema claro/escuro, teclado, rolagem, orientação, telas pequenas e navegação por gestos. Não sobrepor conteúdo nem simular controles funcionais.
+- [ ] Atualizar PRIVACY_POLICY.md do QR Studio para incluir intersticiais e futuros formatos realmente utilizados; disponibilizar link permanente dentro do aplicativo e URL pública adequada na Play Console. Revisar contato, coleta, compartilhamento, retenção, exclusão e direitos. Revisar a declaração Data safety conforme SDK, versão e tratamento efetivo. Avaliar LGPD e demais leis aplicáveis, sem presumir conformidade jurídica.
+- [ ] Criar checklist central de conformidade reutilizável na Base Kotlin e por aplicativo: declaração de anúncios, classificação de conteúdo, público-alvo, política de privacidade, Data safety, app-ads.txt, propriedade e prontidão AdMob, requisitos da loja, dispositivos de teste e evidências de homologação APK/AAB. Verificar requisitos aplicáveis no momento da publicação.
+
+### P2 — expansão segura da Base Mestre
+- [ ] Unificar exclusão mútua e coordenação de formatos em tela cheia, incluindo Interstitial, Rewarded, App Open e Rewarded Interstitial; impedir sobreposição, respeitar consentimento, estado da Activity, frequência, cache e falhas de carregamento.
+- [ ] Preparar configuração específica de público infantil/misto, tratamento de idade e consentimento quando aplicáveis, políticas Families, SDKs de anúncios permitidos, conteúdo e personalização apropriados; não ativar publicidade infantil sem revisão específica.
+- [ ] Aplicar regras específicas de Rewarded: escolha voluntária, benefício interno claramente divulgado, entrega somente após evento de recompensa, recusa sem prejuízo ao uso normal e sem incentivo a cliques. Para benefícios com saldo real dentro do aplicativo, avaliar validação servidor/idempotência; não oferecer recompensas monetárias proibidas. Para os demais formatos, auditar as regras específicas antes da homologação.
+
+### Referências oficiais para revalidar antes da distribuição
+- [Google Publisher Policies](https://support.google.com/admob/answer/10502938)
+- [Interstitial: implementações não permitidas](https://support.google.com/admob/answer/6201362)
+- [Interstitial: práticas recomendadas](https://support.google.com/admob/answer/6201350)
+- [Banner: posicionamento](https://support.google.com/admob/answer/6275335)
+- [Políticas Google Play](https://support.google.com/googleplay/android-developer/answer/18265346)
+- [UMP / privacidade Next-Gen](https://developers.google.com/admob/android/next-gen/privacy)
+- [Anúncios de teste Next-Gen](https://developers.google.com/admob/android/next-gen/test-ads)
+- [Declaração Data safety](https://developers.google.com/admob/android/next-gen/privacy/play-data-disclosure)
+- [LGPD / AdMob](https://support.google.com/admob/answer/9930897)
+- [Central de ajuda AdMob](https://support.google.com/admob/)
+- [Rewarded Next-Gen](https://developers.google.com/admob/android/next-gen/rewarded/single-load)
+
+Não considerar itens pendentes como aprovados. Revalidar as políticas oficiais vigentes na retomada do backlog e registrar evidências de cada correção.
