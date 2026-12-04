@@ -1,13 +1,16 @@
 package br.com.universalbuild.kotlinmaster
 
+import android.os.Build
 import android.os.Bundle
 import androidx.activity.ComponentActivity
 import androidx.activity.compose.setContent
 import androidx.activity.enableEdgeToEdge
+import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.navigationBarsPadding
+import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.material3.windowsizeclass.ExperimentalMaterial3WindowSizeClassApi
@@ -27,11 +30,19 @@ class MainActivity : ComponentActivity() {
         installSplashScreen()
         super.onCreate(savedInstanceState)
         enableEdgeToEdge()
+        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.Q) {
+            window.isNavigationBarContrastEnforced = false
+        }
         AdMobRuntime.start(this)
         setContent {
             val widthClass = calculateWindowSizeClass(this).widthSizeClass
             MasterTheme(brandColorHex = BuildConfig.BRAND_COLOR) {
-                Column(modifier = Modifier.fillMaxSize().navigationBarsPadding()) {
+                Column(
+                    modifier = Modifier
+                        .fillMaxSize()
+                        .background(MaterialTheme.colorScheme.background)
+                        .navigationBarsPadding()
+                ) {
                     Box(modifier = Modifier.weight(1f)) {
                         MasterNavigation(isExpanded = widthClass >= WindowWidthSizeClass.Medium)
                     }
