@@ -6,13 +6,15 @@
     "banner": "ca-app-pub-6870241712967285/7411415601",
     "interstitial": "ca-app-pub-6870241712967285/3342995856",
     "rewarded": "ca-app-pub-6870241712967285/5053156639",
-    "appOpen": "ca-app-pub-6870241712967285/8241767614"
+    "appOpen": "ca-app-pub-6870241712967285/8241767614",
+    "native": "ca-app-pub-6870241712967285/5928475791"
   },
   "enabled": {
     "banner": true,
     "interstitial": true,
     "rewarded": true,
-    "appOpen": true
+    "appOpen": true,
+    "native": true
   },
   "interstitialCooldownSeconds": 120
 }

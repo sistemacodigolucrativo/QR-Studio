@@ -45,7 +45,7 @@ fun AdMobFooter(modifier: Modifier = Modifier) {
                 override fun onAdLoaded(ad: BannerAd) {
                     ad.adEventCallback = object : BannerAdEventCallback {
                         override fun onAdClicked() {
-                            AdMobRuntime.recordBannerClick()
+                            AdMobRuntime.recordInlineAdClick()
                         }
                     }
                     Log.i("UniversalAds", "Banner loaded")

@@ -38,6 +38,8 @@ object AdMobRuntime {
     val ready = mutableReady.asStateFlow()
     private val mutablePrivacy = MutableStateFlow(false)
     val privacyOptionsRequired = mutablePrivacy.asStateFlow()
+    private val mutableNativePermission = MutableStateFlow(false)
+    val nativePermission = mutableNativePermission.asStateFlow()
 
     private var config = AdMobConfig.off()
     private var initialized = false
@@ -79,6 +81,7 @@ object AdMobRuntime {
                 privacyShowing = true
                 UserMessagingPlatform.loadAndShowConsentFormIfRequired(activity) { error ->
                     privacyShowing = false
+                    mutableNativePermission.value = consent.canRequestAds()
                     if (error != null) {
                         Log.w("UniversalAds", "UMP form error: ${error.errorCode}")
                     }
@@ -90,6 +93,7 @@ object AdMobRuntime {
                 }
             },
             { error ->
+                mutableNativePermission.value = consent.canRequestAds()
                 mutablePrivacy.value =
                     consent.privacyOptionsRequirementStatus ==
                     ConsentInformation.PrivacyOptionsRequirementStatus.REQUIRED
@@ -108,8 +112,10 @@ object AdMobRuntime {
     fun showPrivacyOptions(activity: Activity) {
         if (mutablePrivacy.value) {
             privacyShowing = true
+            mutableNativePermission.value = false
             UserMessagingPlatform.showPrivacyOptionsForm(activity) {
                 privacyShowing = false
+                mutableNativePermission.value = UserMessagingPlatform.getConsentInformation(activity).canRequestAds()
                 appOpen.invalidate()
                 preloadAppOpen()
             }
@@ -267,7 +273,7 @@ object AdMobRuntime {
         preloadAppOpen()
     }
 
-    internal fun recordBannerClick() {
+    internal fun recordInlineAdClick() {
         mainHandler.post { appOpen.recordBannerClick() }
     }
 

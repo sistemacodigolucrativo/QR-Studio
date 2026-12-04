@@ -41,7 +41,12 @@ import br.com.universalbuild.feature.home.domain.QrMatrix
 import org.koin.androidx.compose.koinViewModel
 
 @Composable
-fun HomeRoute(isExpanded: Boolean, viewModel: HomeViewModel = koinViewModel(), onNaturalBreak: () -> Unit = {}) {
+fun HomeRoute(
+    isExpanded: Boolean,
+    viewModel: HomeViewModel = koinViewModel(),
+    onNaturalBreak: () -> Unit = {},
+    nativeContent: @Composable () -> Unit = {}
+) {
     val state by viewModel.uiState.collectAsState()
     val context = LocalContext.current
     HomeScreen(
@@ -61,7 +66,8 @@ fun HomeRoute(isExpanded: Boolean, viewModel: HomeViewModel = koinViewModel(), o
         onNewQr = {
             viewModel.updateInput("")
             onNaturalBreak()
-        }
+        },
+        nativeContent = nativeContent
     )
 }
 
@@ -74,7 +80,8 @@ fun HomeScreen(
     onOpenHistory: (String) -> Unit,
     onDeleteHistory: (String) -> Unit,
     onShare: (String) -> Unit,
-    onNewQr: () -> Unit = {}
+    onNewQr: () -> Unit = {},
+    nativeContent: @Composable () -> Unit = {}
 ) {
     Scaffold { innerPadding ->
         Column(
@@ -161,6 +168,7 @@ fun HomeScreen(
                         HorizontalDivider()
                     }
                 }
+                nativeContent()
                 Spacer(modifier = Modifier.size(8.dp))
             }
         }
