@@ -2,6 +2,7 @@ package br.com.universalbuild.core.ads
 
 import android.app.Activity
 import android.os.SystemClock
+import android.util.Log
 import com.google.android.libraries.ads.mobile.sdk.MobileAds
 import com.google.android.libraries.ads.mobile.sdk.common.AdLoadCallback
 import com.google.android.libraries.ads.mobile.sdk.common.AdRequest
@@ -53,6 +54,7 @@ object AdMobRuntime {
     fun start(activity: Activity) {
         if (!config.enabled || initialized) return
         val consent = UserMessagingPlatform.getConsentInformation(activity)
+        Log.i("UniversalAds", "UMP consent update started; mode=${config.mode}")
         consent.requestConsentInfoUpdate(
             activity,
             ConsentRequestParameters.Builder().build(),
@@ -60,15 +62,31 @@ object AdMobRuntime {
                 mutablePrivacy.value =
                     consent.privacyOptionsRequirementStatus ==
                     ConsentInformation.PrivacyOptionsRequirementStatus.REQUIRED
-                UserMessagingPlatform.loadAndShowConsentFormIfRequired(activity) {
+                UserMessagingPlatform.loadAndShowConsentFormIfRequired(activity) { error ->
+                    if (error != null) {
+                        Log.w("UniversalAds", "UMP form error: ${error.errorCode}")
+                    }
                     mutablePrivacy.value =
                         consent.privacyOptionsRequirementStatus ==
                         ConsentInformation.PrivacyOptionsRequirementStatus.REQUIRED
+                    Log.i("UniversalAds", "UMP form finished; canRequestAds=${consent.canRequestAds()}")
                     if (consent.canRequestAds()) initializeSdk(activity)
                 }
             },
-            { mutableReady.value = false }
+            { error ->
+                mutablePrivacy.value =
+                    consent.privacyOptionsRequirementStatus ==
+                    ConsentInformation.PrivacyOptionsRequirementStatus.REQUIRED
+                Log.w(
+                    "UniversalAds",
+                    "UMP update error: ${error.errorCode}; canRequestAds=${consent.canRequestAds()}"
+                )
+                if (consent.canRequestAds()) initializeSdk(activity)
+            }
         )
+        // UMP may already have valid consent from a previous session.
+        // initializeSdk is synchronized and prevents duplicate initialization.
+        if (consent.canRequestAds()) initializeSdk(activity)
     }
 
     fun showPrivacyOptions(activity: Activity) {
@@ -81,11 +99,13 @@ object AdMobRuntime {
     private fun initializeSdk(activity: Activity) {
         if (initialized) return
         initialized = true
+        Log.i("UniversalAds", "Mobile Ads initialization started")
         scope.launch {
             MobileAds.initialize(
                 activity.applicationContext,
                 InitializationConfig.Builder(config.appId).build()
             ) {
+                Log.i("UniversalAds", "Mobile Ads initialization completed")
                 mutableReady.value = true
                 activity.runOnUiThread {
                     preloadInterstitial()

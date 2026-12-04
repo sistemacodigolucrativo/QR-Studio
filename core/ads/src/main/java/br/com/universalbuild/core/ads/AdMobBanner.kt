@@ -39,12 +39,15 @@ fun AdMobFooter(modifier: Modifier = Modifier) {
             val size = AdSize.getLargeAnchoredAdaptiveBannerAdSize(context, width)
             val request = BannerAdRequest.Builder(config.bannerId, size).build()
             val callback = object : AdLoadCallback<BannerAd> {
-                override fun onAdLoaded(ad: BannerAd) { }
+                override fun onAdLoaded(ad: BannerAd) {
+                    Log.i("UniversalAds", "Banner loaded")
+                }
 
                 override fun onAdFailedToLoad(error: LoadAdError) {
-                    Log.w("UniversalAds", "Banner unavailable: " + error.message)
+                    Log.w("UniversalAds", "Banner unavailable: ${error.code}: ${error.message}")
                 }
             }
+            Log.i("UniversalAds", "Banner request; mode=${config.mode}")
             adView.loadAd(request, callback)
         }
     }

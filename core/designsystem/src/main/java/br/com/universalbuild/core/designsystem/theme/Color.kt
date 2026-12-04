@@ -5,6 +5,7 @@ import androidx.compose.material3.ColorScheme
 import androidx.compose.material3.darkColorScheme
 import androidx.compose.material3.lightColorScheme
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.luminance
 
 private val BrandPrimary = Color(0xFF2255FF)
 private val LightSurface = Color(0xFFFFFFFF)
@@ -24,5 +25,6 @@ internal val DarkScheme = darkColorScheme(
 
 internal fun brandColorScheme(base: ColorScheme, hex: String): ColorScheme {
     val brand = runCatching { Color(AndroidColor.parseColor(hex)) }.getOrNull() ?: return base
-    return base.copy(primary = brand)
+    val foreground = if (brand.luminance() > 0.179f) Color.Black else Color.White
+    return base.copy(primary = brand, onPrimary = foreground)
 }
