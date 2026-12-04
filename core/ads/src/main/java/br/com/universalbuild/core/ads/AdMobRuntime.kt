@@ -127,8 +127,9 @@ object AdMobRuntime {
         finishPrivacyFlow(activity)
     }
 
-    internal fun canRequestAds(context: Context): Boolean =
-        consentGate.allows() && UserMessagingPlatform.getConsentInformation(context).canRequestAds()
+    internal fun canRequestAds(context: Context): Boolean {
+        return consentGate.allows() && UserMessagingPlatform.getConsentInformation(context).canRequestAds()
+    }
 
     private fun suspendAdRequests() {
         consentGate.suspendRequests()
@@ -246,12 +247,13 @@ object AdMobRuntime {
         appOpen.recordOtherFullScreenEnd()
     }
 
-    private fun canPresentFullScreen(activity: Activity, requireFocus: Boolean = true): Boolean =
-        Looper.myLooper() == Looper.getMainLooper() &&
+    private fun canPresentFullScreen(activity: Activity, requireFocus: Boolean = true): Boolean {
+        return Looper.myLooper() == Looper.getMainLooper() &&
             mutableReady.value && !privacyShowing && !interstitialShowing && !rewardedShowing &&
             !rewardedInterstitial.blocksFullScreen() && !appOpen.blocksFullScreen() &&
             !activity.isFinishing && !activity.isDestroyed &&
             (!requireFocus || activity.hasWindowFocus()) && canRequestAds(activity)
+    }
 
     private fun preloadRewardedInterstitial() {
         val context = consentContext ?: return
