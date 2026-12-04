@@ -4,13 +4,19 @@
   "appId": "ca-app-pub-6870241712967285~2486391982",
   "units": {
     "banner": "ca-app-pub-6870241712967285/7411415601",
-    "interstitial": "",
-    "rewarded": ""
+    "interstitial": "ca-app-pub-6870241712967285/3342995856",
+    "rewarded": "ca-app-pub-6870241712967285/5053156639",
+    "appOpen": "ca-app-pub-6870241712967285/8241767614",
+    "native": "ca-app-pub-6870241712967285/5928475791",
+    "rewardedInterstitial": "ca-app-pub-6870241712967285/1533723188"
   },
   "enabled": {
     "banner": true,
-    "interstitial": false,
-    "rewarded": false
+    "interstitial": true,
+    "rewarded": true,
+    "appOpen": true,
+    "native": true,
+    "rewardedInterstitial": true
   },
   "interstitialCooldownSeconds": 120
 }

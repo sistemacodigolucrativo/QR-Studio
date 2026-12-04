@@ -1,11 +1,13 @@
 # Política de Privacidade — QR Studio
 
-**Última atualização:** 23 de novembro de 2026  
+**Última atualização documental (proposta em branch):** 4 de dezembro de 2026  
 **Aplicativo:** QR Studio  
 **Identificador:** `br.com.sistemacodigolucrativo.qrstudio`  
 **Desenvolvedor responsável:** sistemacodigolucrativo (Brasil)
 
-Esta Política de Privacidade informa como o QR Studio trata dados no aplicativo Android, incluindo o histórico de códigos QR e a integração com serviços de publicidade.
+Esta Política de Privacidade informa como o QR Studio trata dados no aplicativo Android, incluindo o histórico de códigos QR, a carteira local de Coins e a integração com serviços de publicidade.
+
+> Versão proposta para revisão antes da publicação da atualização com os novos formatos de anúncios. O conteúdo descreve as funcionalidades da branch de desenvolvimento; a versão distribuída pode ter menos formatos habilitados. A URL pública da política, o acesso no aplicativo, a declaração Data safety e a conformidade da versão efetivamente distribuída devem ser conferidos antes do lançamento.
 
 ## 1. Funcionamento e dados fornecidos pelo usuário
 
@@ -15,9 +17,13 @@ Para permitir a reutilização de códigos, o aplicativo armazena **localmente**
 
 O QR Studio não exige cadastro ou login para gerar códigos QR. Não solicitamos nome, e-mail ou telefone para essa função.
 
+### Carteira de Coins
+
+Quando a função de anúncios premiados está habilitada, o saldo de Coins é armazenado no dispositivo em preferências privadas do aplicativo. O saldo é atualizado após o SDK confirmar uma recompensa elegível. Na versão de desenvolvimento homologada, o Rewarded voluntário concede 1 Coin e o Intersticial Premiado com introdução e escolha voluntária concede 5 Coins, ambos na mesma carteira. Recusar a oferta não retira Coins nem restringe as funções atuais. Os demais formatos não concedem Coins. Os Coins são créditos internos, não transferíveis nem conversíveis em dinheiro. Não exigem conta de usuário, não têm sincronização remota nesta versão e não são usados para cobrar ou limitar a geração de QR Codes atualmente. As informações sobre publicidade tratadas pelo Google seguem a seção 2; não enviamos intencionalmente o saldo da carteira ao Google nem mantemos cópia remota dele.
+
 ## 2. Anúncios e coleta por terceiros
 
-O QR Studio possui integração com **Google AdMob**, serviço de publicidade do Google. **A configuração de produção do projeto prevê anúncios em formato de banner.** Se os anúncios estiverem habilitados na versão instalada, o SDK do Google poderá coletar e transmitir dados para fornecer, medir e proteger a publicidade, inclusive:
+O QR Studio possui integração com **Google AdMob**, serviço de publicidade do Google. A configuração de publicidade pode incluir banner, intersticial, anúncio premiado voluntário (Rewarded), anúncio de abertura em retorno ao aplicativo (App Open), anúncio nativo avançado integrado ao conteúdo e intersticial premiado (com introdução e opção de recusa), conforme os formatos habilitados na versão instalada. Se os anúncios estiverem habilitados na versão instalada, o SDK do Google poderá coletar e transmitir dados para fornecer, medir e proteger a publicidade, inclusive:
 
 - Endereço IP e informações de conexão.
 - Identificadores do dispositivo, da conta ou de publicidade, quando disponíveis e permitidos.
@@ -35,7 +41,7 @@ Saiba mais sobre o tratamento de dados realizado pelo Google:
 
 ## 3. Finalidades de uso
 
-As informações são utilizadas para: (a) gerar códigos QR e manter o histórico local; (b) compartilhar conteúdos somente quando o usuário solicitar; (c) exibir e medir anúncios, quando ativados; e (d) dar suporte às operações técnicas, diagnósticos e prevenção de fraudes dos serviços integrados.
+As informações são utilizadas para: (a) gerar códigos QR e manter o histórico local; (b) compartilhar conteúdos somente quando o usuário solicitar; (c) exibir e medir anúncios, quando ativados; e (d) dar suporte às operações técnicas, diagnósticos e prevenção de fraudes dos serviços integrados; e (e) registrar localmente as recompensas voluntárias de Coins, quando a carteira estiver habilitada.
 
 O desenvolvedor não vende diretamente o histórico dos QR Codes nem mantém uma cópia remota dele.
 
@@ -53,7 +59,7 @@ A recusa à personalização de anúncios não impede o funcionamento local da f
 
 ## 6. Retenção e exclusão
 
-Os registros do histórico ficam armazenados no dispositivo até serem excluídos pelo usuário ou removidos com os dados do aplicativo. A desinstalação normalmente exclui o armazenamento privado local, ressalvados eventuais mecanismos de recuperação do próprio sistema.
+Os registros do histórico ficam armazenados no dispositivo até serem excluídos pelo usuário ou removidos com os dados do aplicativo. O saldo local de Coins permanece entre sessões, mas a limpeza dos dados do aplicativo ou a desinstalação pode apagá-lo; não há recuperação por conta remota nesta versão. A desinstalação normalmente exclui o armazenamento privado local, ressalvados eventuais mecanismos de recuperação do próprio sistema.
 
 Como o desenvolvedor não recebe cópia remota desse histórico, não consegue excluir diretamente registros guardados apenas no aparelho. Os dados tratados pelo Google seguem os prazos e controles próprios do serviço.
 

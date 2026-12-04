@@ -29,7 +29,13 @@ class MasterApplication : Application() {
                 interstitialId = BuildConfig.ADS_INTERSTITIAL_ID,
                 rewardedEnabled = BuildConfig.ADS_REWARDED_ENABLED,
                 rewardedId = BuildConfig.ADS_REWARDED_ID,
-                interstitialCooldownSeconds = BuildConfig.ADS_COOLDOWN_SECONDS
+                interstitialCooldownSeconds = BuildConfig.ADS_COOLDOWN_SECONDS,
+                appOpenEnabled = BuildConfig.ADS_APPOPEN_ENABLED,
+                appOpenId = BuildConfig.ADS_APPOPEN_ID,
+                nativeEnabled = BuildConfig.ADS_NATIVE_ENABLED,
+                nativeId = BuildConfig.ADS_NATIVE_ID,
+                rewardedInterstitialEnabled = BuildConfig.ADS_REWARDEDINTERSTITIAL_ENABLED,
+                rewardedInterstitialId = BuildConfig.ADS_REWARDEDINTERSTITIAL_ID
             )
         )
         startKoin {

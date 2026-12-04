@@ -20,3 +20,7 @@
 | Banco e rede | migrações, offline, autorização e TLS quando os módulos forem usados |
 
 Não considerar plataformas nem ROMs testadas sem evidências de aparelhos. A base não pede permissões desnecessárias.
+
+## Monetização — snapshot 04/12/2026
+
+CI 8/8 nos HEADs auditados da sexta integração; 46/46 core idênticos. APK PROD 47320241445 concluído. Seis formatos demonstrados, +1 e +5 e persistência confirmados. Os gates compilam teste instrumental, não executam em aparelho. Recusa, fechamento antes da recompensa, alternância, frequência, perda de saldo anterior, consentimento, regressões e ROMs seguem pendentes. Homologação física sempre prodRelease assinado; [matriz e evidências](PROGRESSO-IMPLEMENTACOES.md).

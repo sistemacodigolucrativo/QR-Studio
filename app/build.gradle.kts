@@ -38,14 +38,17 @@ val universalAdsAppId = universalAdsData?.get("appId") as? String ?: ""
 val universalAdsUnits = universalAdsData?.get("units") as? Map<*, *> ?: emptyMap<String, String>()
 val universalAdsFlags = universalAdsData?.get("enabled") as? Map<*, *> ?: emptyMap<String, Boolean>()
 val universalAdsCooldown = (universalAdsData?.get("interstitialCooldownSeconds") as? Number)?.toInt() ?: 120
-val universalAdsFormats = listOf("banner", "interstitial", "rewarded")
+val universalAdsFormats = listOf("banner", "interstitial", "rewarded", "appOpen", "native", "rewardedInterstitial")
 val universalAdsIdPattern = Regex("ca-app-pub-\\d{16}~\\d{10}")
 val universalAdsUnitPattern = Regex("ca-app-pub-\\d{16}/\\d{10}")
 val universalAdsDemoAppId = "ca-app-pub-3940256099942544~3347511713"
 val universalAdsDemo = mapOf(
     "banner" to "ca-app-pub-3940256099942544/9214589741",
     "interstitial" to "ca-app-pub-3940256099942544/1033173712",
-    "rewarded" to "ca-app-pub-3940256099942544/5224354917"
+    "rewarded" to "ca-app-pub-3940256099942544/5224354917",
+    "appOpen" to "ca-app-pub-3940256099942544/9257395921",
+    "native" to "ca-app-pub-3940256099942544/2247696110",
+    "rewardedInterstitial" to "ca-app-pub-3940256099942544/5354046379"
 )
 if (universalAdsCooldown !in 30..3600) {
     throw GradleException("AdMob: intervalo de intersticial invalido.")
@@ -78,7 +81,7 @@ if (universalAdsMode == "live") {
         }
     }
 }
-val configureUniversalAds: (com.android.build.api.dsl.ApplicationProductFlavor, Boolean) -> Unit =
+val configureUniversalAds: (com.android.build.api.dsl.VariantDimension, Boolean) -> Unit =
     { flavor, production ->
         val live = production && universalAdsMode == "live"
         val effectiveMode = if (production) {
@@ -151,7 +154,11 @@ android {
             proguardFiles(getDefaultProguardFile("proguard-android-optimize.txt"), "proguard-rules.pro")
             if (canSign) signingConfig = signingConfigs.getByName("release")
         }
-        getByName("debug") { isDebuggable = true }
+        getByName("debug") {
+            isDebuggable = true
+            // Build type overrides flavor: prodDebug must never request commercial ads.
+            configureUniversalAds(this, false)
+        }
     }
     buildFeatures {
         compose = true
