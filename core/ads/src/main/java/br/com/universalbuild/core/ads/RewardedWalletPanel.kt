@@ -5,6 +5,7 @@ import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
+import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.Text
@@ -31,7 +32,11 @@ fun RewardedWalletPanel(activity: Activity) {
         modifier = Modifier.fillMaxWidth().padding(horizontal = 20.dp, vertical = 16.dp),
         verticalArrangement = Arrangement.spacedBy(4.dp)
     ) {
-        Text(stringResource(R.string.coins_balance, balance), style = MaterialTheme.typography.titleMedium)
+        Text(
+            text = stringResource(R.string.coins_balance, balance),
+            color = MaterialTheme.colorScheme.onBackground,
+            style = MaterialTheme.typography.titleLarge
+        )
         if (enabled) {
             OutlinedButton(
                 onClick = {
@@ -42,11 +47,18 @@ fun RewardedWalletPanel(activity: Activity) {
                     if (!shown) message = R.string.coins_unavailable
                 },
                 enabled = ready,
+                colors = ButtonDefaults.outlinedButtonColors(contentColor = MaterialTheme.colorScheme.onBackground),
                 modifier = Modifier.fillMaxWidth()
             ) {
                 Text(stringResource(R.string.coins_watch))
             }
-            message?.let { Text(stringResource(it), style = MaterialTheme.typography.bodySmall) }
+            message?.let {
+                Text(
+                    text = stringResource(it),
+                    color = MaterialTheme.colorScheme.onBackground,
+                    style = MaterialTheme.typography.bodySmall
+                )
+            }
         }
     }
 }
