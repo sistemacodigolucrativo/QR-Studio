@@ -1,5 +1,8 @@
 # Changelog
 
+## [Não lançado] — Native avançado (04/12/2026)
+- Novo slot NativeAdView/MediaView, tema e atribuição, consentimento e descarte, configuração opcional v1. Sem Coins. CI e homologação física pendentes. [Progresso](docs/PROGRESSO-IMPLEMENTACOES.md).
+
 ## [Não lançado] — 04/12/2026
 - Banner consolidado em main após recuperação UMP e ajustes de navegação/contraste.
 - Interstitial no botão Novo QR Code, três transições elegíveis, cooldown 120s; exibição e retorno confirmados.

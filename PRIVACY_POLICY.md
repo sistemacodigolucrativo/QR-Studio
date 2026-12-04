@@ -23,7 +23,7 @@ Quando a função de anúncios premiados está habilitada, o saldo de Coins é a
 
 ## 2. Anúncios e coleta por terceiros
 
-O QR Studio possui integração com **Google AdMob**, serviço de publicidade do Google. A configuração de publicidade pode incluir banner, intersticial, anúncio premiado voluntário (Rewarded) e anúncio de abertura em retorno ao aplicativo (App Open), conforme os formatos habilitados na versão instalada. Se os anúncios estiverem habilitados na versão instalada, o SDK do Google poderá coletar e transmitir dados para fornecer, medir e proteger a publicidade, inclusive:
+O QR Studio possui integração com **Google AdMob**, serviço de publicidade do Google. A configuração de publicidade pode incluir banner, intersticial, anúncio premiado voluntário (Rewarded), anúncio de abertura em retorno ao aplicativo (App Open) e anúncio nativo avançado integrado ao conteúdo, conforme os formatos habilitados na versão instalada. Se os anúncios estiverem habilitados na versão instalada, o SDK do Google poderá coletar e transmitir dados para fornecer, medir e proteger a publicidade, inclusive:
 
 - Endereço IP e informações de conexão.
 - Identificadores do dispositivo, da conta ou de publicidade, quando disponíveis e permitidos.

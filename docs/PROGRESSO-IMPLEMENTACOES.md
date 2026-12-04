@@ -1,5 +1,20 @@
 # Progresso e últimas implementações — ecossistema Universal Build / Base Kotlin / QR Studio
 
+## Atualização incremental — Native avançado (04/12/2026)
+
+O snapshot App Open abaixo permanece como registro histórico. A etapa atual é `implementation/admob-native`, empilhada sobre App Open nos três projetos. Progresso: quatro formatos demonstrados no QR Studio, quinto implementado e em homologação, Rewarded Interstitial não iniciado. Não considerar Native aprovado antes de CI e teste físico.
+
+| Projeto | Fonte Native (antes de atualização documental) | PR |
+|---|---|---|
+| Base Kotlin | 606c8d4f094294045af7af6ad2f747f51fdd9b99 | [#17](https://github.com/sistemacodigolucrativo/Kotlin-Master-Boilerplate/pull/17) |
+| QR Studio | 0b7a9950707d35e8d11c3ed3e51ebaf9a524941d | [#18](https://github.com/sistemacodigolucrativo/QR-Studio/pull/18) |
+| Universal Build | 9bdd502fc15c40968cbf0e901e93729c1de3ae4b | [#16](https://github.com/sistemacodigolucrativo/Universal-Build/pull/16) |
+
+Native Advanced: extensão opcional `units.native` / `enabled.native` no schema v1; retrocompatibilidade com branches sem Native/App Open. QR Studio em live, cinco IDs ativos, Native final 5928475791; Base permanece off e sem IDs comerciais. Teste oficial 2247696110. NativeAdPanel injeta slot pelo app, preserva feature sem dependência SDK, posição após histórico no QR. NativeAdView/MediaView, identificação Publicidade, AdChoices, assets reais e cores semânticas. Sem cliques programados, Coins, cobrança ou placeholder em no-fill. Carregamento único por montagem elegível, após UMP e SDK, com NativeAdLease para descarte inclusive callbacks tardias/expiração 55min; supressão visual durante App Open e exclusão de retorno após clique inline. Revisar Native Validator em aparelho de teste, tema, media, CTA, contraste, scroll, consentimento, falhas e regressões. Não alegar conformidade certificada.
+
+Primeiro gate QR [47312191989](https://github.com/sistemacodigolucrativo/QR-Studio/actions/runs/47312191989) detectou formatação Kotlin e nome de declaração, corrigidos nos dois projetos sem alterar gates. [Universal Build 47312496092](https://github.com/sistemacodigolucrativo/Universal-Build/actions/runs/47312496092) aprovado na fonte acima. Novas verificações Android/PR devem ser consultadas. Build físico exclusivo: [47312715156 — APK PROD assinado](https://github.com/sistemacodigolucrativo/QR-Studio/actions/runs/47312715156), fonte b6b779da26e591d59bfce7ef5fa41697e58238f8, parâmetros release-apk/prod, execução ainda não confirmada como concluída quando iniciado este registro. Consultar conclusão e artifact antes de instalar. Usar dispositivo cadastrado como teste AdMob. Não mesclar branches nem publicar sem autorização.
+
+
 **Retrato técnico: 04/12/2026.** Conferência de branches, commits, PRs, árvores Git, configuração e workflows via GitHub. Este documento distingue código em branch, aprovação de CI, evidência no aparelho do responsável e merge. Não equivale a certificação AdMob/Play nem publicação. Os SHA abaixo referem-se à fonte funcional auditada antes desta atualização exclusivamente documental; commits documentais posteriores podem mudar o HEAD sem mudar a fonte.
 
 ## 1. Inventário e responsabilidades
