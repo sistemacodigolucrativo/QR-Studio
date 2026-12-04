@@ -1,5 +1,41 @@
 # Progresso e últimas implementações — ecossistema Universal Build / Base Kotlin / QR Studio
 
+## Consolidação controlada e correções preventivas — 04/12/2026
+
+**Estado vigente:** três branches `integration/admob-final` criadas a partir dos HEADs cumulativos homologados. Nenhum merge, fechamento de PR anterior, alteração de main ou publicação. As 13 PRs empilhadas são preservadas como histórico/rollback até integração autorizada. Novas PRs consolidadas, todas draft e mergeable nas bases consultadas:
+
+| Projeto | PR consolidada | SHA funcional auditado |
+|---|---|---|
+| Base Kotlin | [#19](https://github.com/sistemacodigolucrativo/Kotlin-Master-Boilerplate/pull/19) | df9cc337199007a076e162ebc752861d485ec611 |
+| QR Studio | [#20](https://github.com/sistemacodigolucrativo/QR-Studio/pull/20) | cf7cbeb167afd6531af2ce3a0286da5a6b937fcc |
+| Universal Build | [#18](https://github.com/sistemacodigolucrativo/Universal-Build/pull/18) | 7b759a57d2da15f5f60e8d2c2a3eb4d088be2a1d |
+
+Auditoria anterior: 13/13 PRs sem conflito textual e 23/23 execuções PR aprovadas; 8/8 nos HEADs documentais anteriores. Não confundir aprovação anterior com aprovação do novo código. Diferenças confirmadas antes deste commit documental: 17 arquivos funcionais/testes/workflow por projeto Android, 1 workflow no Universal Build; 52/52 blobs core idênticos. CoinLedger, CoinWallet, RewardedWalletPanel, IDs/JSON, HomeViewModel e HomeScreen não modificados. Base off, QR live, +1/+5 preservados.
+
+| Apontamento | Correção implementada, aguardando regressão |
+|---|---|
+| AUD-001 | AdConsentGate bloqueia solicitações até resolução UMP; geração invalida caches e respostas antigas; Banner/Native recriam views/leases após mudança de privacidade, fullscreens verificam permissão. |
+| AUD-002 | Refresh de consentimento independente da inicialização SDK; reavalia após opções, tenta inicializar e pré-carregar se permitido; reentrada em onResume para refresh não resolvido. Nesta revisão aguarda resultado UMP antes de novas solicitações, reaproveita consentimento válido em falha de atualização. |
+| AUD-003 | Guard central de apresentação fullscreen/privacidade, deduplicação do fim de interstitial e 30s de separação também antes do Rewarded voluntário após outros fullscreen; repetição voluntária Rewarded→Rewarded preservada. |
+| AUD-004 | Tentativas natural e App Open persistidas em preferências separadas (universal_ad_frequency), relógio monotônico e rebasing conservador após reboot. Contador de três transições continua local, reinício não concede tentativa adicional. apply é gravação assíncrona; não garante sobrevivência a encerramento abrupto imediato. |
+| AUD-005 | Native renova após expiração de 55min quando host em primeiro plano e não suprimido; sem loop de retry após no-fill. Não mede visibilidade exata do slot no scroll. |
+| AUD-006 | Build type debug sobrescreve modo/IDs, incluindo prodDebug; CI verifica BuildConfig e recursos gerados. dev/staging continuam demonstrativos quando ativos; prodRelease live preservado. |
+| AUD-007 | safeDrawingPadding na Activity para barras e recortes/IME, sem alterar telas ou regras de QR. Validação visual em aparelho pendente. |
+
+Novos testes de AdConsentGate, FullScreenSeparation, AdFrequencyStore e verificação gerada de prodDebug. Alterações implementadas, não homologadas ainda. Referências UMP e Native: https://developers.google.com/admob/android/next-gen/privacy e https://developers.google.com/admob/android/next-gen/native .
+
+**Publicação separada:** Universal Build agora propõe Pages apenas via workflow_dispatch na main, com verificação do contrato AdMob; sem push automático. Workflow permanece em PR, comportamento da main atual ainda automático até consolidação autorizada. Nenhum deploy foi disparado.
+
+**CI do código funcional:** Universal [47347836983](https://github.com/sistemacodigolucrativo/Universal-Build/actions/runs/47347836983) success; Base [47347820044](https://github.com/sistemacodigolucrativo/Kotlin-Master-Boilerplate/actions/runs/47347820044) e [47347820761](https://github.com/sistemacodigolucrativo/Kotlin-Master-Boilerplate/actions/runs/47347820761), QR [47347828225](https://github.com/sistemacodigolucrativo/QR-Studio/actions/runs/47347828225) e [47347828153](https://github.com/sistemacodigolucrativo/QR-Studio/actions/runs/47347828153) em execução na consulta inicial. Consultar resultados atuais; novos commits docs podem acionar novos gates.
+
+**APK de regressão:** [47347891127](https://github.com/sistemacodigolucrativo/QR-Studio/actions/runs/47347891127), fonte a656692e55c47de3cc82d032228f26b2b2c4ea58, test/admob-final-prod-release, release-apk/prod, assinatura com secrets existentes. Em execução na consulta inicial. Não instalar debug como homologação; usar dispositivo de teste AdMob. Workflow temporário excluído da integração. APK anterior 47320241445 permanece evidência de homologação da versão anterior.
+
+**Critérios antes de merge:** CI verde nas três PRs; instalação compatível preservando saldo/histórico; consentimento inicial e mudança de opções; seis formatos, +1/+5, recusa e encerramento sem recompensa, retorno quente, frequência após reinício, Native e banner, ausência de inventário, tema/IME/barras, geração/compartilhamento/histórico QR; conferir configuração remota AdMob e conformidade Play, AAB assinado e autorização. Manter as três main, PRs antigas QR #8/#13 e demais branches até decisão. Integrar por merge commit (preserva ancestry), não squash sem revisão; não encerrar PRs nem apagar branches antes de verificar resultado. Nenhuma publicação Play. Os snapshots abaixo são históricos.
+
+---
+
+
+
 ## Estado vigente — 04/12/2026 | homologação funcional dos seis formatos
 
 **Resultado:** 6/6 formatos planejados implementados e demonstrados no QR Studio em APKs PROD assinados. O responsável confirmou expressamente que o Intersticial Premiado aumentou o saldo em exatamente 5 Coins e que o saldo persistiu. A captura anterior mostra a introdução de 5 Coins com Pular/Assistir. A evidência é relato de uso e captura da introdução, não log independente de impressão/recompensa. Os demais formatos têm evidências anteriores. CI aprovado não equivale a certificação AdMob/Play ou aprovação de todos os casos de ciclo de vida. A etapa seguinte é auditoria de regressão/conformidade e consolidação mediante autorização, não implementar um sétimo formato.

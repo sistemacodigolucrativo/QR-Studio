@@ -1,5 +1,7 @@
 # QR Studio — MVP 0.1.0
 
+**Branch candidata vigente:** `integration/admob-final`. [PR consolidada #20](https://github.com/sistemacodigolucrativo/QR-Studio/pull/20), seis formatos e correções preventivas, 52/52 core sincronizados com Base. [APK PROD de regressão 47347891127](https://github.com/sistemacodigolucrativo/QR-Studio/actions/runs/47347891127); CI e homologação pendentes, main preservada. [Progresso](docs/PROGRESSO-IMPLEMENTACOES.md).
+
 Aplicativo Android derivado do Kotlin Master Boilerplate. O núcleo compartilhado foi sincronizado nas branches de desenvolvimento (46/46 arquivos idênticos), preservando a identidade e as funções próprias do QR Studio.
 
 **Estado vigente (04/12/2026):** [progresso, mapeamento e últimas implementações](docs/PROGRESSO-IMPLEMENTACOES.md). Main com banner consolidado; branch `implementation/admob-rewarded-interstitial` com os seis formatos demonstrados em PROD, incluindo Rewarded +1 e Intersticial Premiado +5 Coins, com persistência confirmada. Os cinco formatos posteriores ao banner aguardam consolidação autorizada. CI 8/8 no ecossistema antes desta atualização documental.
