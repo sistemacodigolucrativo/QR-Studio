@@ -1,5 +1,13 @@
 # Changelog
 
+## [Não lançado] — homologação funcional concluída (04/12/2026)
+
+- Seis formatos demonstrados; introdução do Intersticial Premiado capturada, +5 Coins e persistência confirmados pelo responsável. Rewarded comum +1 preservado.
+- CI 8/8 nos HEADs auditados; APK PROD 47320241445 aprovado, artifact 15833306373; 46/46 core idênticos.
+- Pendentes testes negativos, regressões, conformidade, confirmação do prêmio remoto e consolidação autorizada. Não é lançamento público. [Mapa vigente](docs/PROGRESSO-IMPLEMENTACOES.md).
+
+Os registros anteriores são históricos, inclusive recompensa inicial +1 do Intersticial Premiado e CI pendente.
+
 ## [Não lançado] — recompensas diferenciadas (04/12/2026)
 - Rewarded comum +1 Coin; Intersticial Premiado +5 Coins, tela e confirmação sincronizadas, crédito atômico e testes. Configuração AdMob externa precisa de quantidade 5 e item Coin. Sem alteração da carteira persistente ou frequência. CI e homologação pendentes.
 

@@ -19,7 +19,7 @@ O QR Studio não exige cadastro ou login para gerar códigos QR. Não solicitamo
 
 ### Carteira de Coins
 
-Quando a função de anúncios premiados está habilitada, o saldo de Coins é armazenado no dispositivo em preferências privadas do aplicativo. O saldo é atualizado após o SDK confirmar uma recompensa elegível. Os Coins são créditos internos, não transferíveis nem conversíveis em dinheiro. Não exigem conta de usuário, não têm sincronização remota nesta versão e não são usados para cobrar ou limitar a geração de QR Codes atualmente. As informações sobre publicidade tratadas pelo Google seguem a seção 2; não enviamos intencionalmente o saldo da carteira ao Google nem mantemos cópia remota dele.
+Quando a função de anúncios premiados está habilitada, o saldo de Coins é armazenado no dispositivo em preferências privadas do aplicativo. O saldo é atualizado após o SDK confirmar uma recompensa elegível. Na versão de desenvolvimento homologada, o Rewarded voluntário concede 1 Coin e o Intersticial Premiado com introdução e escolha voluntária concede 5 Coins, ambos na mesma carteira. Recusar a oferta não retira Coins nem restringe as funções atuais. Os demais formatos não concedem Coins. Os Coins são créditos internos, não transferíveis nem conversíveis em dinheiro. Não exigem conta de usuário, não têm sincronização remota nesta versão e não são usados para cobrar ou limitar a geração de QR Codes atualmente. As informações sobre publicidade tratadas pelo Google seguem a seção 2; não enviamos intencionalmente o saldo da carteira ao Google nem mantemos cópia remota dele.
 
 ## 2. Anúncios e coleta por terceiros
 

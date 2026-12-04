@@ -41,4 +41,4 @@ O motor exporta os contratos `UNIVERSAL_*` e `ANDROID_KEYSTORE_*` necessários p
 | Verificação interna | apk | dev | APK devDebug |
 | Distribuição futura | aab | prod | AAB assinado; aprovação Play separada |
 
-No fluxo manual usar `project_dir=.`, `android_module=app`, `java_version=17`, branch funcional, secrets do aplicativo. Gate normal oferece APK debug + AAB unsigned, não entregar como release. App Open é extensão opcional v1 em PR do painel; ainda não está implantada no Pages. Ver [estado e evidências](PROGRESSO-IMPLEMENTACOES.md).
+No fluxo manual usar `project_dir=.`, `android_module=app`, `java_version=17`, branch funcional, secrets do aplicativo. Gate normal oferece APK debug + AAB unsigned, não entregar como release. App Open, Native e Rewarded Interstitial são extensões opcionais v1 em PRs empilhadas do painel (#15–#17); ainda não implantadas no Pages. A branch funcional atual suporta seis formatos; Base off, QR live. Último APK PROD aprovado: run 47320241445. Recompensas +1/+5 são regras Android, não editadas pelo console. Ver [estado e evidências](PROGRESSO-IMPLEMENTACOES.md).

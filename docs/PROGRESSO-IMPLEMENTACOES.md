@@ -1,5 +1,76 @@
 # Progresso e últimas implementações — ecossistema Universal Build / Base Kotlin / QR Studio
 
+## Estado vigente — 04/12/2026 | homologação funcional dos seis formatos
+
+**Resultado:** 6/6 formatos planejados implementados e demonstrados no QR Studio em APKs PROD assinados. O responsável confirmou expressamente que o Intersticial Premiado aumentou o saldo em exatamente 5 Coins e que o saldo persistiu. A captura anterior mostra a introdução de 5 Coins com Pular/Assistir. A evidência é relato de uso e captura da introdução, não log independente de impressão/recompensa. Os demais formatos têm evidências anteriores. CI aprovado não equivale a certificação AdMob/Play ou aprovação de todos os casos de ciclo de vida. A etapa seguinte é auditoria de regressão/conformidade e consolidação mediante autorização, não implementar um sétimo formato.
+
+### Repositórios e rastreabilidade
+
+Branch funcional vigente nos três repos: `implementation/admob-rewarded-interstitial`. Os HEADs abaixo foram conferidos antes deste commit documental.
+
+| Repositório | HEAD auditado | main preservada | Papel |
+|---|---|---|---|
+| [Base Kotlin](https://github.com/sistemacodigolucrativo/Kotlin-Master-Boilerplate) | fc53666a449a8fb673c23293cdc99f820008f206 | d383af3e8dfa77b9d49e6113cf578e3e9b18d5bc | Template genérico e módulo ads |
+| [QR Studio](https://github.com/sistemacodigolucrativo/QR-Studio) | 19a2d02fcd23b5d5dfa0ca1b8f1b61dd3642811e | af853418f838605f511133338326817cf78c5543 | App derivado e homologação física |
+| [Universal Build](https://github.com/sistemacodigolucrativo/Universal-Build) | bec5ec151f42edef5a552ca7f93b798dc5a74f4e | ca7a7be9aa682bf398053017ef4eace31c782f1c | Console, schema, build e assinatura |
+
+**46/46 blobs de core/** idênticos por SHA entre Base e QR. Configuração auditada: Base off, App ID e todas as unidades vazias, seis flags false. QR live, seis flags true, App ID final 2486391982. Schema v1, extensões opcionais appOpen/native/rewardedInterstitial preservam projetos legados. Console não altera o APK instalado nem o prêmio remoto do AdMob. As três extensões do console ainda não estão na main publicada. Não copiar IDs comerciais ao criar outros apps.
+
+| Formato / chave | Final do ID QR | Prêmio | Regra vigente / evidência |
+|---|---|---:|---|
+| Banner / banner | 7411415601 | 0 | Rodapé adaptativo; captura claro/escuro; consolidado na main |
+| Interstitial / interstitial | 3342995856 | 0 | Novo QR Code, três transições elegíveis, cooldown 120s compartilhado; captura/retorno confirmado |
+| Rewarded / rewarded | 5053156639 | 1 | Opt-in pelo botão, crédito somente após callback; saldo acumulado e persistência confirmados |
+| App Open / appOpen | 8241767614 | 0 | Retorno quente após 60s, cache disponível, intervalo 300s e separação 30s; aprovado pelo responsável |
+| Native Advanced / native | 5928475791 | 0 | Slot após histórico, Publicidade, AdChoices, vídeo e CTA; captura demonstra exibição |
+| Rewarded Interstitial / rewardedInterstitial | 1533723188 | 5 | Alternância com comum quando ambos disponíveis; introdução Pular/Assistir, sem avanço automático, oferta consome oportunidade; captura da introdução e relato +5/persistência |
+
+Parâmetros de frequência são escolhas internas, não exigências universais do Google. O App Open não é disparado a frio; cache de 55min nos formatos que o utilizam, supressão do banner/Native na abertura, guardas de exclusão de tela cheia. A Base oferece infraestrutura, não força gatilhos específicos de QR no contador demonstrativo. Nenhum resgate/limite de QR foi implementado.
+
+### Carteira de Coins
+
+CoinWallet/CoinLedger: saldo Long em SharedPreferences privadas universal_coins / balance, inicial zero, StateFlow atualizado após persistência. Rewarded comum +1; Intersticial Premiado +5 na mesma carteira. Crédito atômico positivo, proteção contra overflow e falha de gravação, RewardOnce contra repetição do evento por exibição. Sem crédito por simples clique, impressão, recusa ou fechamento sem evento de recompensa. O valor prometido é fixo por formato; divergência do SDK de 5/Coin no Intersticial Premiado é logada e o app honra +5 após evento válido. Quantidade numérica 5 e item Coin devem ser confirmados no AdMob, pois a captura anterior mostrava 1 5Coin; não houve edição nem verificação posterior do painel remoto. Rewarded comum deve usar 1/Coin. Saldo persistente em sessões foi confirmado, mas não há conta/sincronização remota, recuperação garantida após desinstalação ou antifraude de servidor. trySpend é API para futuro resgate; 10 Coins por 10 QR Codes adicionais é exemplo, não regra ativa. Coins internos, não transferíveis, sem conversão monetária.
+
+### CI, APK e evidências
+
+Oito execuções relativas aos HEADs auditados concluídas com success, consultadas diretamente no GitHub:
+
+- Base: [gate push 47320347430](https://github.com/sistemacodigolucrativo/Kotlin-Master-Boilerplate/actions/runs/47320347430), [gate PR 47320354432](https://github.com/sistemacodigolucrativo/Kotlin-Master-Boilerplate/actions/runs/47320354432), [integração 47320354848](https://github.com/sistemacodigolucrativo/Kotlin-Master-Boilerplate/actions/runs/47320354848).
+- QR: [gate push 47320366773](https://github.com/sistemacodigolucrativo/QR-Studio/actions/runs/47320366773), [gate PR 47320377966](https://github.com/sistemacodigolucrativo/QR-Studio/actions/runs/47320377966), [integração 47320378466](https://github.com/sistemacodigolucrativo/QR-Studio/actions/runs/47320378466).
+- Universal: [47320387804](https://github.com/sistemacodigolucrativo/Universal-Build/actions/runs/47320387804), [47320397318](https://github.com/sistemacodigolucrativo/Universal-Build/actions/runs/47320397318).
+
+Último APK PROD: [run 47320241445](https://github.com/sistemacodigolucrativo/QR-Studio/actions/runs/47320241445), completed/success, branch test/admob-rewarded-interstitial-five-coins-prod-release, SHA 9dc317af2997c079f84b95a4972480a5ac7ac99a. [Artifact 15833306373](https://github.com/sistemacodigolucrativo/QR-Studio/actions/runs/47320241445/artifacts/15833306373), Android-QR-Studio-2-release-apk, 3.470.772 bytes, não expirado na consulta, expiração prevista 18/12/2026 10:57:41 UTC. Não houve inspeção independente do APK/certificado ou vinculação criptográfica da captura ao binário instalado nesta atualização. Histórico de builds anteriores preservado abaixo. Gates incluem testes de crédito misto, duplicidade, overflow, persistência, rotação e frequência; compilar AndroidTest não é executar em aparelho. Novos commits documentais geram novos HEADs e podem acionar CI próprio.
+
+Padrão obrigatório: homologação física com APK prodRelease assinado, release-apk / prod / project_dir=. / android_module=app / java_version=17, aparelho AdMob registrado como teste. Debug apenas CI/diagnóstico interno. AAB unsigned não publicável; AAB assinado e verificação Play são etapas distintas. Instalar sobre versão compatível sem limpar dados. Não clicar nos próprios anúncios ou produzir tráfego artificial. Não publicar secrets. Workflow temporário de homologação não deve entrar em main.
+
+### PRs abertas e ordem de consolidação
+
+| Etapa | Base Kotlin | QR Studio | Universal Build |
+|---|---|---|---|
+| Interstitial | [#14](https://github.com/sistemacodigolucrativo/Kotlin-Master-Boilerplate/pull/14) | [#15](https://github.com/sistemacodigolucrativo/QR-Studio/pull/15) | suporte anterior |
+| Rewarded + Coins | [#15](https://github.com/sistemacodigolucrativo/Kotlin-Master-Boilerplate/pull/15) | [#16](https://github.com/sistemacodigolucrativo/QR-Studio/pull/16) | suporte anterior |
+| App Open | [#16](https://github.com/sistemacodigolucrativo/Kotlin-Master-Boilerplate/pull/16) | [#17](https://github.com/sistemacodigolucrativo/QR-Studio/pull/17) | [#15](https://github.com/sistemacodigolucrativo/Universal-Build/pull/15) |
+| Native | [#17](https://github.com/sistemacodigolucrativo/Kotlin-Master-Boilerplate/pull/17) | [#18](https://github.com/sistemacodigolucrativo/QR-Studio/pull/18) | [#16](https://github.com/sistemacodigolucrativo/Universal-Build/pull/16) |
+| Rewarded Interstitial +5 | [#18](https://github.com/sistemacodigolucrativo/Kotlin-Master-Boilerplate/pull/18) | [#19](https://github.com/sistemacodigolucrativo/QR-Studio/pull/19) | [#17](https://github.com/sistemacodigolucrativo/Universal-Build/pull/17) |
+
+13 PRs de implementação abertas em draft. QR #8 e #13 antigas também permanecem abertas; revisar sobreposição antes de fechar/mesclar. Banner já consolidado anteriormente. Após autorização: auditar bases/diffs, retirar draft somente após aprovação, integrar de baixo para cima respeitando dependências, retarget e conferir gates por etapa, comparar core na main, produzir APK PROD e AAB assinado pelo Universal Build, validar regressões. Deploy do painel Pages e distribuição Play são ações separadas, não autorizadas nesta atualização documental.
+
+### Revisar depois — pendências ativas, não encerradas
+
+- Recusar introdução do Intersticial Premiado e confirmar sem crédito, sem anúncio substituto e uso normal; fechar Rewarded e Intersticial Premiado antes do evento, confirmar sem crédito; validar +1/+5 na mesma instalação sem duplicidade e após atualização compatível. A persistência atual está confirmada, mas a divergência anterior 3→0 no Native não tem causa estabelecida.
+- Validar alternância/cooldown compartilhado 120s/3 transições, separação 30s, App Open 60s/300s, ausência de inventário, falhas e guardas de todos os quatro fullscreen; retorno de anúncio, share, rotação, bloqueio, reinício e ciclo UMP. Avaliar persistir frequência além do processo; não confundir limites implementados com conformidade integral.
+- Native Validator, consentimento e invalidação dos caches de todos os formatos; atribuição/AdChoices, vídeo, área de clique SDK, tema e acessibilidade. A sobreposição de cabeçalho na barra de status/teclado observada nas capturas segue aberta; nenhuma correção visual foi autorizada nesta etapa.
+- Confirmar configuração remota do AdMob 5/Coin e 1/Coin, dispositivo de teste, tráfego inválido, prontidão, app-ads.txt, público-alvo/Families (não habilitar App Open em apps Families), política pública/in-app, Data safety, classificação, declaração de anúncios, LGPD e requisitos vigentes Play. SSV, idempotência servidor e antifraude antes de benefícios sensíveis/sincronização.
+- Revisar avisos Node.js/setup-java sem atualizar automaticamente, testes em outras ROMs/telas/tema e executar testes instrumentais. Revisar autorização de publicação, assinatura real do AAB, regressão do console autenticado e download; nenhum deploy/publicação comprovado nesta atualização.
+
+---
+
+## Histórico de implementação — snapshots anteriores (não vigentes)
+
+Os registros a seguir preservam as fases de 1/4/5 formatos, recompensa inicialmente de 1 Coin no Intersticial Premiado e status de CI pendentes naquela data. Em caso de divergência, prevalece o estado vigente acima; não apagar evidências históricas.
+
+
+
 ## Ajuste de economia — 04/12/2026
 
 Regra aprovada: Rewarded comum +1 Coin; Intersticial Premiado +5 Coins após o evento de recompensa. Os demais formatos não creditam Coins. A carteira existente, a chave de persistência, os saldos anteriores e a frequência não são modificados. Crédito positivo atômico, prevenção de overflow, persistência antes de publicar, deduplicação por anúncio. Introdução e confirmação do Intersticial Premiado exibem 5 Coins; caso os metadados de recompensa do SDK sejam diferentes de 5 / Coin, o app registra divergência e honra os 5 Coins prometidos após callback válido. O responsável precisa configurar o bloco AdMob final 1533723188 com quantidade 5 e item Coin; a captura anterior mostrava 1 5Coin e o estado remoto corrigido ainda não foi verificado. Universal Build não altera o painel AdMob; não houve mudança funcional no console. Nenhum resgate ou limite de QR implementado.

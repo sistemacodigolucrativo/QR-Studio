@@ -1,11 +1,13 @@
 # AdMob nativo integrado ao Universal Build
 
+**Homologação funcional de 6/6 formatos:** último APK PROD [47320241445](https://github.com/sistemacodigolucrativo/QR-Studio/actions/runs/47320241445) concluído; tela introdutória de 5 Coins registrada em captura e aumento exato de +5/persistência confirmado pelo responsável. Rewarded comum +1. CI 8/8 nos HEADs auditados. Recusa, fechamento antecipado, frequência e conformidade seguem pendentes. Consulte [progresso vigente](PROGRESSO-IMPLEMENTACOES.md).
+
 ## Ajuste de recompensa — 04/12/2026
 
-Decisão do responsável: Rewarded comum concede 1 Coin; Intersticial Premiado concede 5 Coins após evento de recompensa. Os demais quatro formatos não creditam saldo. A introdução e a confirmação do Intersticial Premiado informam 5 Coins. O ledger aceita um crédito positivo em transação única, verifica overflow e publica somente após persistência; as duas recompensas usam a mesma carteira e a mesma chave local. RewardOnce continua impedindo duplicidade por exibição. O valor prometido pelo app é fixo por formato; a quantidade/tipo enviados pelo SDK não alteram automaticamente a economia. No Intersticial Premiado, divergência do callback em relação a 5 / Coin gera diagnóstico e preserva os 5 Coins prometidos após evento válido. Configurar no painel AdMob a quantidade numérica 5 e o item Coin (não quantidade 1 e item 5Coin); o painel Universal Build não edita a configuração remota do AdMob. Esta configuração externa não foi verificada após a captura. Sem alteração de IDs, frequência, armazenamento, resgates ou gatilhos. CI e homologação do ajuste pendentes. Os registros anteriores de 1 Coin para o Intersticial Premiado são históricos.
+Decisão do responsável: Rewarded comum concede 1 Coin; Intersticial Premiado concede 5 Coins após evento de recompensa. Os demais quatro formatos não creditam saldo. A introdução e a confirmação do Intersticial Premiado informam 5 Coins. O ledger aceita um crédito positivo em transação única, verifica overflow e publica somente após persistência; as duas recompensas usam a mesma carteira e a mesma chave local. RewardOnce continua impedindo duplicidade por exibição. O valor prometido pelo app é fixo por formato; a quantidade/tipo enviados pelo SDK não alteram automaticamente a economia. No Intersticial Premiado, divergência do callback em relação a 5 / Coin gera diagnóstico e preserva os 5 Coins prometidos após evento válido. Configurar no painel AdMob a quantidade numérica 5 e o item Coin (não quantidade 1 e item 5Coin); o painel Universal Build não edita a configuração remota do AdMob. Esta configuração externa não foi verificada após a captura. Sem alteração de IDs, frequência, armazenamento, resgates ou gatilhos. CI aprovado; o responsável confirmou +5 Coins e persistência em 04/12/2026. Testes complementares pendentes. Os registros anteriores de 1 Coin para o Intersticial Premiado são históricos.
 
 
-> **Estado em 04/12/2026:** [progresso e rastreabilidade atualizados](PROGRESSO-IMPLEMENTACOES.md). QR Studio em live com quatro formatos na branch App Open; main somente banner ativo. O responsável confirmou o funcionamento do App Open após instrução de retorno quente. Testes complementares e merges continuam pendentes. Homologação física sempre APK prodRelease assinado, com dispositivo de teste AdMob. Registros datados abaixo preservam o histórico.
+> **Estado vigente:** QR Studio live com seis formatos demonstrados na branch `implementation/admob-rewarded-interstitial`; somente banner ativo na main. [Progresso e rastreabilidade](PROGRESSO-IMPLEMENTACOES.md).
 
 O painel salva config/universal-build-admob.json em cada projeto Android. O Gradle valida e converte as opções em BuildConfig e recursos Android.
 
@@ -18,10 +20,13 @@ O painel salva config/universal-build-admob.json em cada projeto Android. O Grad
 ## Formatos
 - Banner: AdMobFooter() aparece no rodapé quando banner estiver ativo e houver consentimento.
 - Intersticial: AdMobRuntime.showInterstitialAtNaturalBreak(activity) deve ser chamado apenas em pausa/transição natural; obedece ao cooldown.
-- Recompensado: AdMobRuntime.showRewardedAfterOptIn(activity, onEarned) requer opt-in e não credita moedas automaticamente. Para saldo real é necessário backend com SSV e idempotência.
+- Rewarded: AdMobRuntime.showRewardedAfterOptIn(activity, onEarned) requer opt-in; RewardedWalletPanel credita +1 após callback válido. Para benefícios sensíveis, avaliar SSV e idempotência no servidor.
+- App Open: retorno quente, 60s/300s, sem abertura a frio.
+- Native: NativeAdPanel após histórico, NativeAdView/MediaView, Publicidade, AdChoices; sem Coins.
+- Intersticial Premiado: introdução Pular/Assistir, +5 após evento válido; alternância e frequência compartilhadas com intersticial comum.
 - Acesso às opções de privacidade é exibido quando UMP exigir.
 
-A Base Kotlin oferece o método de intersticial para transições naturais explicitamente sinalizadas pelo aplicativo derivado. O QR Studio usa a ação de iniciar um novo QR Code após o resultado anterior. Rewarded continua sem gatilho de carteira no QR Studio.
+A Base Kotlin oferece o método de intersticial para transições naturais explicitamente sinalizadas pelo aplicativo derivado. O QR Studio usa a ação de iniciar um novo QR Code após o resultado anterior. Rewarded utiliza o botão voluntário +1 e Intersticial Premiado a transição natural +5, ambos na mesma carteira.
 
 ## Operação
 Selecione o projeto Android no Universal Build, salve IDs e formatos e faça nova compilação. A alteração no GitHub não atualiza APK já instalado. App ID permanece no AndroidManifest para UMP e é também passado programaticamente ao Next-Gen SDK.
@@ -38,6 +43,10 @@ https://developers.google.com/admob/android/next-gen/rewarded/single-load
 O runtime verifica `canRequestAds()` após iniciar a atualização UMP, após o formulário e também em caso de falha da atualização. O SDK somente inicializa com autorização UMP e a inicialização permanece protegida contra duplicidade.
 
 Em dispositivo registrado como teste, execute `adb logcat -v time -s UniversalAds Ads AndroidRuntime` e abra o aplicativo. A tag `UniversalAds` registra atualização UMP, autorização após o formulário ou erro, início e conclusão da inicialização, pedido de banner e sucesso ou código/mensagem de falha. Não publique logs de diagnóstico sem revisar seu conteúdo. `Banner loaded` comprova carregamento, não disponibilidade contínua de anúncios comerciais. Não clique em anúncios próprios.
+
+## Histórico de homologações anteriores — 04/12/2026
+
+Os registros desta seção e seguintes mantêm a cronologia; estados pendentes antigos foram superados pelo quadro vigente. A recompensa inicial de 1 Coin do Intersticial Premiado foi substituída por 5 Coins. O backlog Revisar depois continua ativo.
 
 ## Homologação funcional — 04/12/2026
 
