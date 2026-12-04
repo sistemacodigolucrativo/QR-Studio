@@ -5,6 +5,7 @@ on:
     branches: [fix/admob-release-diagnostics]
     paths:
       - '.github/workflows/admob-diagnostic-release.yml'
+      - 'app/src/main/java/br/com/universalbuild/kotlinmaster/MainActivity.kt'
 permissions:
   contents: read
 jobs:
