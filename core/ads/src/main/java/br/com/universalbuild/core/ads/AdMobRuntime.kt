@@ -44,6 +44,9 @@ object AdMobRuntime {
     internal val consentState = consentGate.state
     private var consentRefreshInProgress = false
     private var consentResolved = false
+    private var frequencyRestored = false
+    private val mutableHostForeground = MutableStateFlow(false)
+    internal val hostForeground = mutableHostForeground.asStateFlow()
 
     private var config = AdMobConfig.off()
     private var initialized = false
@@ -54,7 +57,7 @@ object AdMobRuntime {
     private val interstitialFrequency = InterstitialFrequency()
     private val naturalAdRotation = NaturalAdRotation()
     private val rewardedInterstitial = RewardedInterstitialController()
-    private var lastFullScreenEnd: Long? = null
+    private val fullScreenSeparation = FullScreenSeparation()
     private val mainHandler = Handler(Looper.getMainLooper())
     private var interstitialLoadedAt = 0L
     private var interstitialShowing = false
@@ -81,6 +84,12 @@ object AdMobRuntime {
             return
         }
         consentContext = activity.applicationContext
+        if (!frequencyRestored) {
+            frequencyRestored = true
+            val now = SystemClock.elapsedRealtime()
+            interstitialFrequency.restoreLastAttempt(AdFrequencyStore.restore(activity, AdFrequencyStore.NATURAL, now))
+            appOpen.restoreFrequency(activity, now)
+        }
         consentRefreshInProgress = true
         suspendAdRequests()
         val consent = UserMessagingPlatform.getConsentInformation(activity)
@@ -192,21 +201,18 @@ object AdMobRuntime {
      * Enforces the minimum interval configured in Universal Build.
      */
     fun showInterstitialAtNaturalBreak(activity: Activity): Boolean {
-        if (!mutableReady.value || (!config.interstitialEnabled && !config.rewardedInterstitialEnabled) ||
-            interstitialShowing || rewardedShowing || rewardedInterstitial.blocksFullScreen() ||
-            privacyShowing || appOpen.blocksFullScreen() || Looper.myLooper() != Looper.getMainLooper() ||
-            activity.isFinishing || activity.isDestroyed || !activity.hasWindowFocus()
+        if ((!config.interstitialEnabled && !config.rewardedInterstitialEnabled) ||
+            !canPresentFullScreen(activity)
         ) {
             return false
         }
-        if (!canRequestAds(activity)) return false
         val now = SystemClock.elapsedRealtime()
         interstitialFrequency.recordBreak()
         if (interstitial != null && now - interstitialLoadedAt >= INTERSTITIAL_CACHE_MS) interstitial = null
         preloadInterstitial()
         preloadRewardedInterstitial()
         if (!interstitialFrequency.canShow(now, config.interstitialCooldownSeconds) ||
-            lastFullScreenEnd?.let { now - it < AppOpenGate.SEPARATION_MS } == true
+            !fullScreenSeparation.allowsNatural(now)
         ) {
             return false
         }
@@ -224,16 +230,28 @@ object AdMobRuntime {
             recordFullScreenEnd()
         }
         if (offered) {
-            interstitialFrequency.recordAttempt(now)
+            recordNaturalAttempt(now)
             naturalAdRotation.record(NaturalAdRotation.Format.REWARDED)
         }
         return offered
     }
 
-    private fun recordFullScreenEnd() {
-        lastFullScreenEnd = SystemClock.elapsedRealtime()
+    private fun recordNaturalAttempt(now: Long) {
+        interstitialFrequency.recordAttempt(now)
+        consentContext?.let { AdFrequencyStore.record(it, AdFrequencyStore.NATURAL, now) }
+    }
+
+    private fun recordFullScreenEnd(voluntaryRewarded: Boolean = false) {
+        fullScreenSeparation.recordEnd(SystemClock.elapsedRealtime(), voluntaryRewarded)
         appOpen.recordOtherFullScreenEnd()
     }
+
+    private fun canPresentFullScreen(activity: Activity, requireFocus: Boolean = true): Boolean =
+        Looper.myLooper() == Looper.getMainLooper() &&
+            mutableReady.value && !privacyShowing && !interstitialShowing && !rewardedShowing &&
+            !rewardedInterstitial.blocksFullScreen() && !appOpen.blocksFullScreen() &&
+            !activity.isFinishing && !activity.isDestroyed &&
+            (!requireFocus || activity.hasWindowFocus()) && canRequestAds(activity)
 
     private fun preloadRewardedInterstitial() {
         val context = consentContext ?: return
@@ -245,16 +263,18 @@ object AdMobRuntime {
     private fun displayInterstitial(activity: Activity, ad: InterstitialAd, now: Long): Boolean {
         interstitial = null
         interstitialShowing = true
-        interstitialFrequency.recordAttempt(now)
+        recordNaturalAttempt(now)
         naturalAdRotation.record(NaturalAdRotation.Format.REGULAR)
+        val once = RewardOnce()
+        val finish = { if (once.claim()) finishInterstitial() }
         ad.adEventCallback = object : InterstitialAdEventCallback {
             override fun onAdDismissedFullScreenContent() {
-                activity.runOnUiThread { finishInterstitial() }
+                activity.runOnUiThread { finish() }
             }
 
             override fun onAdFailedToShowFullScreenContent(error: FullScreenContentError) {
                 Log.w("UniversalAds", "Interstitial show failed: $error")
-                activity.runOnUiThread { finishInterstitial() }
+                activity.runOnUiThread { finish() }
             }
         }
         return runCatching {
@@ -263,7 +283,7 @@ object AdMobRuntime {
             true
         }.getOrElse {
             Log.w("UniversalAds", "Interstitial show failed", it)
-            finishInterstitial()
+            finish()
             false
         }
     }
@@ -276,14 +296,11 @@ object AdMobRuntime {
 
     /** Show only after the user knowingly accepts the disclosed in-app reward. */
     fun showRewardedAfterOptIn(activity: Activity, onEarned: (Int, String) -> Unit): Boolean {
-        if (!mutableReady.value || !config.rewardedEnabled || rewardedShowing ||
-            interstitialShowing || rewardedInterstitial.blocksFullScreen() || privacyShowing ||
-            appOpen.blocksFullScreen() || Looper.myLooper() != Looper.getMainLooper() ||
-            activity.isFinishing || activity.isDestroyed || !activity.hasWindowFocus()
+        if (!config.rewardedEnabled || !canPresentFullScreen(activity) ||
+            !fullScreenSeparation.allowsVoluntaryRewarded(SystemClock.elapsedRealtime())
         ) {
             return false
         }
-        if (!canRequestAds(activity)) return false
         if (rewarded != null && SystemClock.elapsedRealtime() - rewardedLoadedAt >= INTERSTITIAL_CACHE_MS) {
             rewarded = null
         }
@@ -303,7 +320,7 @@ object AdMobRuntime {
         val finish = {
             if (finishOnce.claim()) {
                 rewardedShowing = false
-                recordFullScreenEnd()
+                recordFullScreenEnd(voluntaryRewarded = true)
                 preloadRewarded()
             }
         }
@@ -335,6 +352,7 @@ object AdMobRuntime {
     }
 
     fun onHostStopped(activity: Activity) {
+        mutableHostForeground.value = false
         rewardedInterstitial.cancelIntro()
         if (!config.appOpenEnabled || activity.isChangingConfigurations || activity.isFinishing) return
         appOpen.onBackground(
@@ -344,13 +362,11 @@ object AdMobRuntime {
     }
 
     fun onHostResumed(activity: Activity) {
+        mutableHostForeground.value = true
         start(activity)
         preloadRewardedInterstitial()
         if (!config.appOpenEnabled) return
-        val allowed = mutableReady.value && !privacyShowing && !interstitialShowing && !rewardedShowing &&
-            !rewardedInterstitial.blocksFullScreen() &&
-            !activity.isFinishing && !activity.isDestroyed &&
-            canRequestAds(activity)
+        val allowed = canPresentFullScreen(activity, requireFocus = false)
         appOpen.onForeground(activity, allowed, config.appOpenId)
         preloadAppOpen()
     }

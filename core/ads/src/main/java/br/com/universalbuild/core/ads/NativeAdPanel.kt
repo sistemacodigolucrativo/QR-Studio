@@ -39,21 +39,28 @@ fun NativeAdPanel(modifier: Modifier = Modifier) {
     val ready by AdMobRuntime.ready.collectAsState()
     val consent by AdMobRuntime.consentState.collectAsState()
     val suppressed by AdMobRuntime.bannerSuppressed.collectAsState()
+    val foreground by AdMobRuntime.hostForeground.collectAsState()
     val config = AdMobRuntime.settings
     if (!ready || !consent.allowed || !config.nativeEnabled || LocalInspectionMode.current) return
     val context = LocalContext.current
-    var loaded by remember(context, config.nativeId, consent.generation) { mutableStateOf<NativeAd?>(null) }
-    val lease = remember(context, config.nativeId, consent.generation) {
+    var revision by remember(context, config.nativeId, consent.generation) { mutableStateOf(0) }
+    var loaded by remember(context, config.nativeId, consent.generation, revision) { mutableStateOf<NativeAd?>(null) }
+    val lease = remember(context, config.nativeId, consent.generation, revision) {
         NativeAdLease<NativeAd>({ loaded = it }, { it.destroy() })
     }
-    DisposableEffect(lease) {
-        requestNativeAd(context, config.nativeId, consent.generation, lease)
-        onDispose { lease.close() }
+    var requested by remember(lease) { mutableStateOf(false) }
+    DisposableEffect(lease) { onDispose { lease.close() } }
+    LaunchedEffect(lease, foreground, suppressed) {
+        if (!requested && foreground && !suppressed && AdMobRuntime.canRequestAds(context)) {
+            requested = true
+            requestNativeAd(context, config.nativeId, consent.generation, lease)
+        }
     }
     LaunchedEffect(loaded) {
         if (loaded != null) {
             delay(NATIVE_CACHE_MS)
             lease.close()
+            revision++
         }
     }
     loaded?.let { ad ->

@@ -81,7 +81,7 @@ if (universalAdsMode == "live") {
         }
     }
 }
-val configureUniversalAds: (com.android.build.api.dsl.ApplicationProductFlavor, Boolean) -> Unit =
+val configureUniversalAds: (com.android.build.api.dsl.VariantDimension, Boolean) -> Unit =
     { flavor, production ->
         val live = production && universalAdsMode == "live"
         val effectiveMode = if (production) {
@@ -154,7 +154,11 @@ android {
             proguardFiles(getDefaultProguardFile("proguard-android-optimize.txt"), "proguard-rules.pro")
             if (canSign) signingConfig = signingConfigs.getByName("release")
         }
-        getByName("debug") { isDebuggable = true }
+        getByName("debug") {
+            isDebuggable = true
+            // Build type overrides flavor: prodDebug must never request commercial ads.
+            configureUniversalAds(this, false)
+        }
     }
     buildFeatures {
         compose = true

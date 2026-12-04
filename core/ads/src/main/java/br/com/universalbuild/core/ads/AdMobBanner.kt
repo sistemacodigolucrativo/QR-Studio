@@ -10,6 +10,7 @@ import androidx.compose.runtime.DisposableEffect
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.key
 import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
@@ -61,10 +62,12 @@ fun AdMobFooter(modifier: Modifier = Modifier) {
         }
     }
     Box(modifier = modifier.fillMaxWidth(), contentAlignment = Alignment.Center) {
-        AndroidView(
-            modifier = Modifier.wrapContentHeight(),
-            factory = { adView },
-            update = { it.visibility = if (suppressed) View.INVISIBLE else View.VISIBLE }
-        )
+        key(adView) {
+            AndroidView(
+                modifier = Modifier.wrapContentHeight(),
+                factory = { adView },
+                update = { it.visibility = if (suppressed) View.INVISIBLE else View.VISIBLE }
+            )
+        }
     }
 }

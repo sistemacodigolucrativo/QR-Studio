@@ -27,6 +27,10 @@ internal class AppOpenGate {
             (lastOtherEnd?.let { now - it >= SEPARATION_MS } ?: true)
     }
 
+    fun restoreLastAttempt(attempt: Long?) {
+        if (lastAttemptAt == null) lastAttemptAt = attempt
+    }
+
     fun recordAttempt(now: Long) {
         lastAttemptAt = now
     }

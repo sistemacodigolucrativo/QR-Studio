@@ -31,6 +31,10 @@ internal class AppOpenController {
 
     fun blocksFullScreen(): Boolean = showing || SystemClock.elapsedRealtime() < restoreAfter
 
+    fun restoreFrequency(context: Context, now: Long) {
+        gate.restoreLastAttempt(AdFrequencyStore.restore(context, AdFrequencyStore.APP_OPEN, now))
+    }
+
     fun recordOtherFullScreenEnd() {
         gate.recordOtherEnd(SystemClock.elapsedRealtime())
     }
@@ -70,6 +74,7 @@ internal class AppOpenController {
         showing = true
         mutableSuppressed.value = true
         gate.recordAttempt(now)
+        AdFrequencyStore.record(activity.applicationContext, AdFrequencyStore.APP_OPEN, now)
         val once = RewardOnce()
         val finish = {
             if (once.claim()) {

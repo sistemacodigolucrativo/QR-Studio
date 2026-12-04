@@ -15,6 +15,10 @@ internal class InterstitialFrequency {
             (last == null || now - last >= cooldownSeconds * 1000L)
     }
 
+    fun restoreLastAttempt(attempt: Long?) {
+        if (lastAttemptAt == null) lastAttemptAt = attempt
+    }
+
     fun recordAttempt(now: Long) {
         breaks = 0
         lastAttemptAt = now
