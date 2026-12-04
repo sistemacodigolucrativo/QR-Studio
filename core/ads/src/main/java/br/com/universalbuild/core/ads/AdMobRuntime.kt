@@ -52,6 +52,9 @@ object AdMobRuntime {
     private var rewardedShowing = false
     private var rewardedLoadedAt = 0L
     private var consentContext: Context? = null
+    private val appOpen = AppOpenController()
+    val bannerSuppressed = appOpen.bannerSuppressed
+    private var privacyShowing = false
     private const val INTERSTITIAL_CACHE_MS = 55 * 60 * 1000L
 
     val settings: AdMobConfig get() = config
@@ -73,7 +76,9 @@ object AdMobRuntime {
                 mutablePrivacy.value =
                     consent.privacyOptionsRequirementStatus ==
                     ConsentInformation.PrivacyOptionsRequirementStatus.REQUIRED
+                privacyShowing = true
                 UserMessagingPlatform.loadAndShowConsentFormIfRequired(activity) { error ->
+                    privacyShowing = false
                     if (error != null) {
                         Log.w("UniversalAds", "UMP form error: ${error.errorCode}")
                     }
@@ -102,7 +107,12 @@ object AdMobRuntime {
 
     fun showPrivacyOptions(activity: Activity) {
         if (mutablePrivacy.value) {
-            UserMessagingPlatform.showPrivacyOptionsForm(activity) { }
+            privacyShowing = true
+            UserMessagingPlatform.showPrivacyOptionsForm(activity) {
+                privacyShowing = false
+                appOpen.invalidate()
+                preloadAppOpen()
+            }
         }
     }
 
@@ -121,6 +131,7 @@ object AdMobRuntime {
                 activity.runOnUiThread {
                     preloadInterstitial()
                     preloadRewarded()
+                    preloadAppOpen()
                 }
             }
         }
@@ -132,7 +143,7 @@ object AdMobRuntime {
      */
     fun showInterstitialAtNaturalBreak(activity: Activity): Boolean {
         if (!mutableReady.value || !config.interstitialEnabled ||
-            interstitialShowing || rewardedShowing || Looper.myLooper() != Looper.getMainLooper() ||
+            interstitialShowing || rewardedShowing || appOpen.blocksFullScreen() || Looper.myLooper() != Looper.getMainLooper() ||
             activity.isFinishing || activity.isDestroyed || !activity.hasWindowFocus()
         ) {
             return false
@@ -179,13 +190,14 @@ object AdMobRuntime {
 
     private fun finishInterstitial() {
         interstitialShowing = false
+        appOpen.recordOtherFullScreenEnd()
         preloadInterstitial()
     }
 
     /** Show only after the user knowingly accepts the disclosed in-app reward. */
     fun showRewardedAfterOptIn(activity: Activity, onEarned: (Int, String) -> Unit): Boolean {
         if (!mutableReady.value || !config.rewardedEnabled || rewardedShowing ||
-            interstitialShowing || Looper.myLooper() != Looper.getMainLooper() ||
+            interstitialShowing || appOpen.blocksFullScreen() || Looper.myLooper() != Looper.getMainLooper() ||
             activity.isFinishing || activity.isDestroyed || !activity.hasWindowFocus()
         ) {
             return false
@@ -210,6 +222,7 @@ object AdMobRuntime {
         val finish = {
             if (finishOnce.claim()) {
                 rewardedShowing = false
+                appOpen.recordOtherFullScreenEnd()
                 preloadRewarded()
             }
         }
@@ -238,6 +251,29 @@ object AdMobRuntime {
             finish()
             false
         }
+    }
+
+    fun onHostStopped(activity: Activity) {
+        if (!config.appOpenEnabled || activity.isChangingConfigurations || activity.isFinishing) return
+        appOpen.onBackground(mutableReady.value && !privacyShowing && !interstitialShowing && !rewardedShowing)
+    }
+
+    fun onHostResumed(activity: Activity) {
+        if (!config.appOpenEnabled) return
+        val allowed = mutableReady.value && !privacyShowing && !interstitialShowing && !rewardedShowing &&
+            !activity.isFinishing && !activity.isDestroyed &&
+            UserMessagingPlatform.getConsentInformation(activity).canRequestAds()
+        appOpen.onForeground(activity, allowed)
+        preloadAppOpen()
+    }
+
+    internal fun recordBannerClick() {
+        mainHandler.post { appOpen.recordBannerClick() }
+    }
+
+    private fun preloadAppOpen() {
+        val context = consentContext ?: return
+        if (mutableReady.value && config.appOpenEnabled) appOpen.preload(context, config.appOpenId)
     }
 
     fun preloadInterstitial() {

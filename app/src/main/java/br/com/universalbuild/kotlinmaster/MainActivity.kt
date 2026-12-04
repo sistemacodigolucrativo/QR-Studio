@@ -28,6 +28,16 @@ import br.com.universalbuild.core.ads.RewardedWalletPanel
 import br.com.universalbuild.core.designsystem.theme.MasterTheme
 
 class MainActivity : ComponentActivity() {
+    override fun onResume() {
+        super.onResume()
+        AdMobRuntime.onHostResumed(this)
+    }
+
+    override fun onStop() {
+        AdMobRuntime.onHostStopped(this)
+        super.onStop()
+    }
+
     @OptIn(ExperimentalMaterial3WindowSizeClassApi::class)
     override fun onCreate(savedInstanceState: Bundle?) {
         installSplashScreen()

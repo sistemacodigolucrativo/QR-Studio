@@ -1,6 +1,7 @@
 package br.com.universalbuild.core.ads
 
 import android.util.Log
+import android.view.View
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.wrapContentHeight
@@ -19,6 +20,7 @@ import androidx.compose.ui.viewinterop.AndroidView
 import com.google.android.libraries.ads.mobile.sdk.banner.AdSize
 import com.google.android.libraries.ads.mobile.sdk.banner.AdView
 import com.google.android.libraries.ads.mobile.sdk.banner.BannerAd
+import com.google.android.libraries.ads.mobile.sdk.banner.BannerAdEventCallback
 import com.google.android.libraries.ads.mobile.sdk.banner.BannerAdRequest
 import com.google.android.libraries.ads.mobile.sdk.common.AdLoadCallback
 import com.google.android.libraries.ads.mobile.sdk.common.LoadAdError
@@ -27,6 +29,7 @@ import com.google.android.libraries.ads.mobile.sdk.common.LoadAdError
 @Composable
 fun AdMobFooter(modifier: Modifier = Modifier) {
     val ready by AdMobRuntime.ready.collectAsState()
+    val suppressed by AdMobRuntime.bannerSuppressed.collectAsState()
     val config = AdMobRuntime.settings
     if (!ready || !config.bannerEnabled) return
     val context = LocalContext.current
@@ -40,6 +43,11 @@ fun AdMobFooter(modifier: Modifier = Modifier) {
             val request = BannerAdRequest.Builder(config.bannerId, size).build()
             val callback = object : AdLoadCallback<BannerAd> {
                 override fun onAdLoaded(ad: BannerAd) {
+                    ad.adEventCallback = object : BannerAdEventCallback {
+                        override fun onAdClicked() {
+                            AdMobRuntime.recordBannerClick()
+                        }
+                    }
                     Log.i("UniversalAds", "Banner loaded")
                 }
 
@@ -54,7 +62,8 @@ fun AdMobFooter(modifier: Modifier = Modifier) {
     Box(modifier = modifier.fillMaxWidth(), contentAlignment = Alignment.Center) {
         AndroidView(
             modifier = Modifier.wrapContentHeight(),
-            factory = { adView }
+            factory = { adView },
+            update = { it.visibility = if (suppressed) View.INVISIBLE else View.VISIBLE }
         )
     }
 }
