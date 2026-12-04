@@ -45,6 +45,8 @@ fun AdMobFooter(modifier: Modifier = Modifier) {
             val request = BannerAdRequest.Builder(config.bannerId, size).build()
             val callback = object : AdLoadCallback<BannerAd> {
                 override fun onAdLoaded(ad: BannerAd) {
+                    val current = AdMobRuntime.consentState.value
+                    if (current.generation != consent.generation || !current.allowed) return
                     ad.adEventCallback = object : BannerAdEventCallback {
                         override fun onAdClicked() {
                             AdMobRuntime.recordInlineAdClick()
