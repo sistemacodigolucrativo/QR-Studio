@@ -1,5 +1,23 @@
 # Progresso e últimas implementações — ecossistema Universal Build / Base Kotlin / QR Studio
 
+## Estado vigente — consolidação nas três main (04/12/2026)
+
+Integração expressamente autorizada pelo responsável. Três PRs consolidadas mescladas por merge commit, com histórico integral preservado. Árvores dos merges idênticas às candidatas aprovadas; 52/52 blobs de core/ iguais entre Base e QR. Os registros de candidatos/PRs abertas abaixo são históricos.
+
+| Projeto | PR consolidada | Merge commit | Candidato com CI aprovado |
+|---|---|---|---|
+| Base Kotlin | [#19](https://github.com/sistemacodigolucrativo/Kotlin-Master-Boilerplate/pull/19) | fb4aff99d0668bbef0b8b50b65858460945fdf5f | 9b4615fe9e88a439425a4249ae44fc254c81536c |
+| QR Studio | [#20](https://github.com/sistemacodigolucrativo/QR-Studio/pull/20) | 62a35b9c00d0159788e5c45f2cca6b083337bb59 | 9d079e21bdc1f1d1c68201a956c7c8491faccb30 |
+| Universal Build | [#18](https://github.com/sistemacodigolucrativo/Universal-Build/pull/18) | db88420438d8eed8c46d944163ebbb5d3e2fdd6d | 681fc8ceaa649957ea6baed5f4172dff0dbc688c |
+
+**Fonte definitiva de desenvolvimento: main dos três repositórios.** Base off, QR live com seis formatos; carteira única +1/+5 e AUD-001 a AUD-007 incorporados. Universal Build suporta os seis formatos; deploy Pages agora somente manual na main. Nenhuma publicação Pages/Play autorizada ou disparada nesta operação. As branches anteriores permanecem disponíveis; 13 PRs originais tiveram seus HEADs confirmados como ancestrais da main, três foram reconhecidas como merged pelo GitHub (Base #14, QR #15, Universal #15) e dez foram encerradas como substituídas (Base #15–#18, QR #16–#19, Universal #16–#17), sem merges adicionais. PRs antigas QR #8/#13, Dependabot e demais PRs fora do escopo não alteradas.
+
+CI dos candidatos: cinco execuções concluídas com success (Base [47348459773](https://github.com/sistemacodigolucrativo/Kotlin-Master-Boilerplate/actions/runs/47348459773), [47348460348](https://github.com/sistemacodigolucrativo/Kotlin-Master-Boilerplate/actions/runs/47348460348); QR [47348481168](https://github.com/sistemacodigolucrativo/QR-Studio/actions/runs/47348481168), [47348481962](https://github.com/sistemacodigolucrativo/QR-Studio/actions/runs/47348481962); Universal [47348321188](https://github.com/sistemacodigolucrativo/Universal-Build/actions/runs/47348321188)). CI pós-merge iniciado (Base 47390751820/47390752362, QR 47390768522/47390769291, Universal 47390784889), conclusão a consultar. APK PROD assinado de regressão [47347891127](https://github.com/sistemacodigolucrativo/QR-Studio/actions/runs/47347891127), artifact 15848526601, compilado com sucesso; fonte anterior apenas ao ajuste de formatação do runtime. Homologação física das correções ainda não confirmada, AAB assinado final e conformidade AdMob/Play pendentes. Não confundir merge/CI com aprovação de publicação. Não apagar branches sem autorização específica.
+
+---
+
+
+
 ## Consolidação controlada e correções preventivas — 04/12/2026
 
 **Estado vigente:** três branches `integration/admob-final` criadas a partir dos HEADs cumulativos homologados. Nenhum merge, fechamento de PR anterior, alteração de main ou publicação. As 13 PRs empilhadas são preservadas como histórico/rollback até integração autorizada. Novas PRs consolidadas, todas draft e mergeable nas bases consultadas:

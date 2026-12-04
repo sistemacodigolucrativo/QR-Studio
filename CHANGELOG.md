@@ -1,5 +1,8 @@
 # Changelog
 
+## [Não lançado] — consolidação na main (04/12/2026)
+- PR #20 mesclada preservando histórico; seis formatos, carteira e correções preventivas integrados. CI candidato aprovado, testes pós-merge e homologação física pendentes. Sem publicação.
+
 ## [Não lançado] — candidato de consolidação (04/12/2026)
 - AUD-001 a AUD-007: consentimento, invalidação por geração, fullscreen, cooldown persistido, renovação Native, isolamento Debug e safe drawing. IDs, +1/+5 e funções QR preservados. PR #20 em draft, CI/regressão pendentes. [Progresso](docs/PROGRESSO-IMPLEMENTACOES.md).
 

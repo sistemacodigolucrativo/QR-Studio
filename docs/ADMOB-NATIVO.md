@@ -1,5 +1,7 @@
 # AdMob nativo integrado ao Universal Build
 
+**Estado vigente:** seis formatos e correções AUD-001 a AUD-007 incorporados na `main` pela PR #20. CI candidato aprovado; regressão física e conformidade ainda pendentes. [Progresso](PROGRESSO-IMPLEMENTACOES.md). Os registros abaixo são históricos.
+
 **Consolidação controlada (04/12/2026):** branch `integration/admob-final`, AUD-001 a AUD-007 implementados para regressão, ainda não homologados. [Estado, PRs e evidências](PROGRESSO-IMPLEMENTACOES.md). Os snapshots abaixo descrevem a versão homologada anterior; carteira, IDs e recompensas preservados. SDK/UMP e os seis formatos passam a respeitar o gate central e invalidação por geração; cooldown persistido separado da carteira, Native renova em primeiro plano, debug sempre off/test.
 
 **Homologação funcional de 6/6 formatos:** último APK PROD [47320241445](https://github.com/sistemacodigolucrativo/QR-Studio/actions/runs/47320241445) concluído; tela introdutória de 5 Coins registrada em captura e aumento exato de +5/persistência confirmado pelo responsável. Rewarded comum +1. CI 8/8 nos HEADs auditados. Recusa, fechamento antecipado, frequência e conformidade seguem pendentes. Consulte [progresso vigente](PROGRESSO-IMPLEMENTACOES.md).
