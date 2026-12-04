@@ -26,7 +26,7 @@ fun RewardedWalletPanel(activity: Activity) {
     val balance by wallet.balance.collectAsState()
     val ready by AdMobRuntime.ready.collectAsState()
     val enabled = AdMobRuntime.settings.rewardedEnabled
-    if (!enabled && balance == 0L) return
+    if (!enabled && !AdMobRuntime.settings.rewardedInterstitialEnabled && balance == 0L) return
     var message by remember { mutableStateOf<Int?>(null) }
     Column(
         modifier = Modifier.fillMaxWidth().padding(horizontal = 20.dp, vertical = 16.dp),

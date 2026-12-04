@@ -14,7 +14,9 @@ data class AdMobConfig(
     val appOpenEnabled: Boolean = false,
     val appOpenId: String = "",
     val nativeEnabled: Boolean = false,
-    val nativeId: String = ""
+    val nativeId: String = "",
+    val rewardedInterstitialEnabled: Boolean = false,
+    val rewardedInterstitialId: String = ""
 ) {
     init {
         require(mode in setOf("off", "test", "live"))
@@ -26,11 +28,14 @@ data class AdMobConfig(
             if (rewardedEnabled) require(UNIT_ID.matches(rewardedId))
             if (appOpenEnabled) require(UNIT_ID.matches(appOpenId))
             if (nativeEnabled) require(UNIT_ID.matches(nativeId))
+            if (rewardedInterstitialEnabled) require(UNIT_ID.matches(rewardedInterstitialId))
         }
     }
 
     val enabled: Boolean
-        get() = mode != "off" && (bannerEnabled || interstitialEnabled || rewardedEnabled || appOpenEnabled || nativeEnabled)
+        get() = mode != "off" && (
+            bannerEnabled || interstitialEnabled || rewardedEnabled || appOpenEnabled || nativeEnabled || rewardedInterstitialEnabled
+            )
 
     companion object {
         private val APP_ID = Regex("ca-app-pub-\\d{16}~\\d{10}")

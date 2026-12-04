@@ -5,4 +5,8 @@
     <string name="coins_earned">You earned 1 Coin.</string>
     <string name="coins_unavailable">Ad unavailable. Try again later.</string>
     <string name="coins_save_failed">Could not save the reward.</string>
+    <string name="ri_title">Rewarded advertisement</string>
+    <string name="ri_message">Watch the ad until the reward is granted to receive 1 Coin. You can skip and continue using the app without losing Coins.</string>
+    <string name="ri_skip">Skip ad</string>
+    <string name="ri_watch">Watch ad</string>
 </resources>

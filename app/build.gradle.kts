@@ -38,7 +38,7 @@ val universalAdsAppId = universalAdsData?.get("appId") as? String ?: ""
 val universalAdsUnits = universalAdsData?.get("units") as? Map<*, *> ?: emptyMap<String, String>()
 val universalAdsFlags = universalAdsData?.get("enabled") as? Map<*, *> ?: emptyMap<String, Boolean>()
 val universalAdsCooldown = (universalAdsData?.get("interstitialCooldownSeconds") as? Number)?.toInt() ?: 120
-val universalAdsFormats = listOf("banner", "interstitial", "rewarded", "appOpen", "native")
+val universalAdsFormats = listOf("banner", "interstitial", "rewarded", "appOpen", "native", "rewardedInterstitial")
 val universalAdsIdPattern = Regex("ca-app-pub-\\d{16}~\\d{10}")
 val universalAdsUnitPattern = Regex("ca-app-pub-\\d{16}/\\d{10}")
 val universalAdsDemoAppId = "ca-app-pub-3940256099942544~3347511713"
@@ -47,7 +47,8 @@ val universalAdsDemo = mapOf(
     "interstitial" to "ca-app-pub-3940256099942544/1033173712",
     "rewarded" to "ca-app-pub-3940256099942544/5224354917",
     "appOpen" to "ca-app-pub-3940256099942544/9257395921",
-    "native" to "ca-app-pub-3940256099942544/2247696110"
+    "native" to "ca-app-pub-3940256099942544/2247696110",
+    "rewardedInterstitial" to "ca-app-pub-3940256099942544/5354046379"
 )
 if (universalAdsCooldown !in 30..3600) {
     throw GradleException("AdMob: intervalo de intersticial invalido.")
