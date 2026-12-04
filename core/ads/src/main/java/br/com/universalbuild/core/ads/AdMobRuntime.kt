@@ -263,7 +263,7 @@ object AdMobRuntime {
         val allowed = mutableReady.value && !privacyShowing && !interstitialShowing && !rewardedShowing &&
             !activity.isFinishing && !activity.isDestroyed &&
             UserMessagingPlatform.getConsentInformation(activity).canRequestAds()
-        appOpen.onForeground(activity, allowed)
+        appOpen.onForeground(activity, allowed, config.appOpenId)
         preloadAppOpen()
     }
 

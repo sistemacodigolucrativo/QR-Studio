@@ -26,4 +26,15 @@ class AdMobConfigTest {
             ).enabled
         )
     }
+
+    @Test
+    fun appOpenCanBeTheOnlyEnabledFormat() {
+        val config = AdMobConfig.off().copy(
+            mode = "test",
+            appId = "ca-app-pub-3940256099942544~3347511713",
+            appOpenEnabled = true,
+            appOpenId = "ca-app-pub-3940256099942544/9257395921"
+        )
+        assertTrue(config.enabled)
+    }
 }

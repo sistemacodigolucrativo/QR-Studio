@@ -53,20 +53,20 @@ internal class AppOpenController {
         if (canReturn) mutableSuppressed.value = true
     }
 
-    fun onForeground(activity: Activity, allowed: Boolean) {
+    fun onForeground(activity: Activity, allowed: Boolean, unitId: String) {
         inBackground = false
         val now = SystemClock.elapsedRealtime()
         val eligible = gate.consumeReturn(now)
         if (cached != null && now - loadedAt >= CACHE_MS) cached = null
         val ad = cached
         if (eligible && allowed && !blocksFullScreen() && ad != null) {
-            display(activity, ad, now)
+            display(activity, ad, now, unitId)
         } else {
             restoreBanner()
         }
     }
 
-    private fun display(activity: Activity, ad: AppOpenAd, now: Long) {
+    private fun display(activity: Activity, ad: AppOpenAd, now: Long, unitId: String) {
         cached = null
         showing = true
         mutableSuppressed.value = true
@@ -77,6 +77,7 @@ internal class AppOpenController {
                 showing = false
                 restoreAfter = SystemClock.elapsedRealtime() + AppOpenGate.SEPARATION_MS
                 handler.postDelayed({ restoreBanner() }, AppOpenGate.SEPARATION_MS)
+                preload(activity.applicationContext, unitId)
             }
         }
         ad.adEventCallback = object : AppOpenAdEventCallback {
