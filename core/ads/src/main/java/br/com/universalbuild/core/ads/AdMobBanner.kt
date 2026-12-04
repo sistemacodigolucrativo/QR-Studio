@@ -29,16 +29,17 @@ import com.google.android.libraries.ads.mobile.sdk.common.LoadAdError
 @Composable
 fun AdMobFooter(modifier: Modifier = Modifier) {
     val ready by AdMobRuntime.ready.collectAsState()
+    val consent by AdMobRuntime.consentState.collectAsState()
     val suppressed by AdMobRuntime.bannerSuppressed.collectAsState()
     val config = AdMobRuntime.settings
-    if (!ready || !config.bannerEnabled) return
+    if (!ready || !consent.allowed || !config.bannerEnabled) return
     val context = LocalContext.current
     val preview = LocalInspectionMode.current
     val width = (LocalConfiguration.current.screenWidthDp - 24).coerceAtLeast(1)
-    val adView = remember(context) { AdView(context) }
+    val adView = remember(context, consent.generation) { AdView(context) }
     DisposableEffect(adView) { onDispose { adView.destroy() } }
     LaunchedEffect(adView, config.bannerId, width, preview) {
-        if (!preview) {
+        if (!preview && AdMobRuntime.canRequestAds(context)) {
             val size = AdSize.getLargeAnchoredAdaptiveBannerAdSize(context, width)
             val request = BannerAdRequest.Builder(config.bannerId, size).build()
             val callback = object : AdLoadCallback<BannerAd> {

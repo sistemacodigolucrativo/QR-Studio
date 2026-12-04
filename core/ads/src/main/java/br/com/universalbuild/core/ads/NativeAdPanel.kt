@@ -29,7 +29,6 @@ import com.google.android.libraries.ads.mobile.sdk.nativead.NativeAdEventCallbac
 import com.google.android.libraries.ads.mobile.sdk.nativead.NativeAdLoader
 import com.google.android.libraries.ads.mobile.sdk.nativead.NativeAdLoaderCallback
 import com.google.android.libraries.ads.mobile.sdk.nativead.NativeAdRequest
-import com.google.android.ump.UserMessagingPlatform
 import kotlinx.coroutines.delay
 
 private const val NATIVE_CACHE_MS = 55 * 60 * 1000L
@@ -38,17 +37,17 @@ private const val NATIVE_CACHE_MS = 55 * 60 * 1000L
 @Composable
 fun NativeAdPanel(modifier: Modifier = Modifier) {
     val ready by AdMobRuntime.ready.collectAsState()
-    val permission by AdMobRuntime.nativePermission.collectAsState()
+    val consent by AdMobRuntime.consentState.collectAsState()
     val suppressed by AdMobRuntime.bannerSuppressed.collectAsState()
     val config = AdMobRuntime.settings
-    if (!ready || !permission || !config.nativeEnabled || LocalInspectionMode.current) return
+    if (!ready || !consent.allowed || !config.nativeEnabled || LocalInspectionMode.current) return
     val context = LocalContext.current
-    var loaded by remember(context, config.nativeId) { mutableStateOf<NativeAd?>(null) }
-    val lease = remember(context, config.nativeId) {
+    var loaded by remember(context, config.nativeId, consent.generation) { mutableStateOf<NativeAd?>(null) }
+    val lease = remember(context, config.nativeId, consent.generation) {
         NativeAdLease<NativeAd>({ loaded = it }, { it.destroy() })
     }
     DisposableEffect(lease) {
-        requestNativeAd(context, config.nativeId, lease)
+        requestNativeAd(context, config.nativeId, consent.generation, lease)
         onDispose { lease.close() }
     }
     LaunchedEffect(loaded) {
@@ -82,8 +81,8 @@ fun NativeAdPanel(modifier: Modifier = Modifier) {
     }
 }
 
-private fun requestNativeAd(context: Context, unitId: String, lease: NativeAdLease<NativeAd>) {
-    if (!UserMessagingPlatform.getConsentInformation(context).canRequestAds()) return
+private fun requestNativeAd(context: Context, unitId: String, generation: Long, lease: NativeAdLease<NativeAd>) {
+    if (!AdMobRuntime.canRequestAds(context)) return
     val handler = Handler(Looper.getMainLooper())
     val request = NativeAdRequest.Builder(unitId, listOf(NativeAd.NativeAdType.NATIVE)).build()
     Log.i("UniversalAds", "Native request; mode=${AdMobRuntime.settings.mode}")
@@ -92,8 +91,8 @@ private fun requestNativeAd(context: Context, unitId: String, lease: NativeAdLea
         object : NativeAdLoaderCallback {
             override fun onNativeAdLoaded(nativeAd: NativeAd) {
                 handler.post {
-                    if (AdMobRuntime.nativePermission.value &&
-                        UserMessagingPlatform.getConsentInformation(context).canRequestAds()
+                    if (AdMobRuntime.consentState.value.generation == generation &&
+                        AdMobRuntime.canRequestAds(context)
                     ) {
                         nativeAd.adEventCallback = object : NativeAdEventCallback {
                             override fun onAdClicked() {

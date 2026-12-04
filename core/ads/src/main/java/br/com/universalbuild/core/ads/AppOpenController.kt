@@ -12,7 +12,6 @@ import com.google.android.libraries.ads.mobile.sdk.common.AdLoadCallback
 import com.google.android.libraries.ads.mobile.sdk.common.AdRequest
 import com.google.android.libraries.ads.mobile.sdk.common.FullScreenContentError
 import com.google.android.libraries.ads.mobile.sdk.common.LoadAdError
-import com.google.android.ump.UserMessagingPlatform
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.asStateFlow
 
@@ -110,7 +109,7 @@ internal class AppOpenController {
         }
         if (cached != null && SystemClock.elapsedRealtime() - loadedAt >= CACHE_MS) cached = null
         if (loading || cached != null || showing ||
-            !UserMessagingPlatform.getConsentInformation(context).canRequestAds()
+            !AdMobRuntime.canRequestAds(context)
         ) {
             return
         }
@@ -123,7 +122,7 @@ internal class AppOpenController {
                     handler.post {
                         if (requestGeneration == generation) {
                             loading = false
-                            if (UserMessagingPlatform.getConsentInformation(context).canRequestAds()) {
+                            if (AdMobRuntime.canRequestAds(context)) {
                                 cached = ad
                                 loadedAt = SystemClock.elapsedRealtime()
                                 Log.i("UniversalAds", "App Open loaded")

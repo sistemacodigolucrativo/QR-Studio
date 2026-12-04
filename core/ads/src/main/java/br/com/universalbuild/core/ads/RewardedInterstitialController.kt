@@ -16,7 +16,6 @@ import com.google.android.libraries.ads.mobile.sdk.rewarded.OnUserEarnedRewardLi
 import com.google.android.libraries.ads.mobile.sdk.rewarded.RewardItem
 import com.google.android.libraries.ads.mobile.sdk.rewardedinterstitial.RewardedInterstitialAd
 import com.google.android.libraries.ads.mobile.sdk.rewardedinterstitial.RewardedInterstitialAdEventCallback
-import com.google.android.ump.UserMessagingPlatform
 
 /** Main-thread controller; introduction is cancelable and never auto-advances. */
 internal class RewardedInterstitialController {
@@ -55,7 +54,7 @@ internal class RewardedInterstitialController {
             handler.post { preload(context, unitId) }
             return
         }
-        if (loading || available() || showing || !UserMessagingPlatform.getConsentInformation(context).canRequestAds()) return
+        if (loading || available() || showing || !AdMobRuntime.canRequestAds(context)) return
         loading = true
         val requestGeneration = generation
         Log.i("UniversalAds", "Rewarded interstitial request")
@@ -66,7 +65,7 @@ internal class RewardedInterstitialController {
                     handler.post {
                         if (generation == requestGeneration) {
                             loading = false
-                            if (UserMessagingPlatform.getConsentInformation(context).canRequestAds()) {
+                            if (AdMobRuntime.canRequestAds(context)) {
                                 cached = ad
                                 loadedAt = SystemClock.elapsedRealtime()
                                 Log.i("UniversalAds", "Rewarded interstitial loaded")
@@ -87,7 +86,7 @@ internal class RewardedInterstitialController {
 
     fun offer(activity: Activity, unitId: String, onEnd: () -> Unit): Boolean {
         if (blocksFullScreen() || !available() || activity.isFinishing || activity.isDestroyed) return false
-        if (!UserMessagingPlatform.getConsentInformation(activity).canRequestAds()) return false
+        if (!AdMobRuntime.canRequestAds(activity)) return false
         var accepted = false
         val dialog = AlertDialog.Builder(activity)
             .setTitle(R.string.ri_title)
@@ -119,7 +118,7 @@ internal class RewardedInterstitialController {
         if (!awaitingShow) return
         awaitingShow = false
         if (activity.isFinishing || activity.isDestroyed ||
-            !UserMessagingPlatform.getConsentInformation(activity).canRequestAds() || !available()
+            !AdMobRuntime.canRequestAds(activity) || !available()
         ) {
             preload(activity.applicationContext, unitId)
             return

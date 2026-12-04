@@ -40,6 +40,10 @@ object AdMobRuntime {
     val privacyOptionsRequired = mutablePrivacy.asStateFlow()
     private val mutableNativePermission = MutableStateFlow(false)
     val nativePermission = mutableNativePermission.asStateFlow()
+    private val consentGate = AdConsentGate()
+    internal val consentState = consentGate.state
+    private var consentRefreshInProgress = false
+    private var consentResolved = false
 
     private var config = AdMobConfig.off()
     private var initialized = false
@@ -69,87 +73,118 @@ object AdMobRuntime {
         config = value
     }
 
+    /** SDK initialization is independent of the consent refresh for this app process. */
     fun start(activity: Activity) {
-        if (!config.enabled || initialized) return
+        if (!config.enabled || consentRefreshInProgress || consentResolved ||
+            activity.isFinishing || activity.isDestroyed
+        ) {
+            return
+        }
         consentContext = activity.applicationContext
+        consentRefreshInProgress = true
+        suspendAdRequests()
         val consent = UserMessagingPlatform.getConsentInformation(activity)
         Log.i("UniversalAds", "UMP consent update started; mode=${config.mode}")
         consent.requestConsentInfoUpdate(
             activity,
             ConsentRequestParameters.Builder().build(),
             {
-                mutablePrivacy.value =
-                    consent.privacyOptionsRequirementStatus ==
-                    ConsentInformation.PrivacyOptionsRequirementStatus.REQUIRED
-                privacyShowing = true
-                UserMessagingPlatform.loadAndShowConsentFormIfRequired(activity) { error ->
-                    privacyShowing = false
-                    mutableNativePermission.value = consent.canRequestAds()
-                    if (error != null) {
-                        Log.w("UniversalAds", "UMP form error: ${error.errorCode}")
-                    }
-                    mutablePrivacy.value =
-                        consent.privacyOptionsRequirementStatus ==
-                        ConsentInformation.PrivacyOptionsRequirementStatus.REQUIRED
-                    Log.i("UniversalAds", "UMP form finished; canRequestAds=${consent.canRequestAds()}")
-                    if (consent.canRequestAds()) {
-                        initializeSdk(activity)
-                        preloadRewardedInterstitial()
+                updatePrivacyRequirement(consent)
+                if (activity.isFinishing || activity.isDestroyed) {
+                    consentRefreshInProgress = false
+                } else {
+                    privacyShowing = true
+                    UserMessagingPlatform.loadAndShowConsentFormIfRequired(activity) { error ->
+                        if (error != null) Log.w("UniversalAds", "UMP form error: ${error.errorCode}")
+                        completeConsentRefresh(activity)
                     }
                 }
             },
             { error ->
-                mutableNativePermission.value = consent.canRequestAds()
-                mutablePrivacy.value =
-                    consent.privacyOptionsRequirementStatus ==
-                    ConsentInformation.PrivacyOptionsRequirementStatus.REQUIRED
-                Log.w(
-                    "UniversalAds",
-                    "UMP update error: ${error.errorCode}; canRequestAds=${consent.canRequestAds()}"
-                )
-                if (consent.canRequestAds()) initializeSdk(activity)
+                Log.w("UniversalAds", "UMP update error: ${error.errorCode}")
+                completeConsentRefresh(activity)
             }
         )
-        // UMP may already have valid consent from a previous session.
-        // initializeSdk is synchronized and prevents duplicate initialization.
-        if (consent.canRequestAds()) initializeSdk(activity)
+    }
+
+    private fun updatePrivacyRequirement(consent: ConsentInformation) {
+        mutablePrivacy.value =
+            consent.privacyOptionsRequirementStatus == ConsentInformation.PrivacyOptionsRequirementStatus.REQUIRED
+    }
+
+    private fun completeConsentRefresh(activity: Activity) {
+        consentRefreshInProgress = false
+        consentResolved = true
+        finishPrivacyFlow(activity)
+    }
+
+    internal fun canRequestAds(context: Context): Boolean =
+        consentGate.allows() && UserMessagingPlatform.getConsentInformation(context).canRequestAds()
+
+    private fun suspendAdRequests() {
+        consentGate.suspendRequests()
+        mutableNativePermission.value = false
+        interstitial = null
+        rewarded = null
+        loadingInterstitial = false
+        loadingRewarded = false
+        appOpen.invalidate()
+        rewardedInterstitial.invalidate()
+    }
+
+    private fun finishPrivacyFlow(activity: Activity) {
+        privacyShowing = false
+        val consent = UserMessagingPlatform.getConsentInformation(activity)
+        updatePrivacyRequirement(consent)
+        val allowed = consent.canRequestAds()
+        consentGate.resolve(allowed)
+        mutableNativePermission.value = allowed
+        Log.i("UniversalAds", "UMP flow finished; canRequestAds=$allowed")
+        if (allowed) {
+            initializeSdk(activity.applicationContext)
+            preloadEligibleAds()
+        }
     }
 
     fun showPrivacyOptions(activity: Activity) {
-        if (mutablePrivacy.value && !rewardedInterstitial.blocksFullScreen()) {
-            privacyShowing = true
-            mutableNativePermission.value = false
-            rewardedInterstitial.invalidate()
-            UserMessagingPlatform.showPrivacyOptionsForm(activity) {
-                privacyShowing = false
-                mutableNativePermission.value = UserMessagingPlatform.getConsentInformation(activity).canRequestAds()
-                appOpen.invalidate()
-                preloadAppOpen()
-                preloadRewardedInterstitial()
-            }
+        if (!mutablePrivacy.value || privacyShowing || consentRefreshInProgress ||
+            interstitialShowing || rewardedShowing || appOpen.blocksFullScreen() ||
+            rewardedInterstitial.blocksFullScreen() || activity.isFinishing || activity.isDestroyed
+        ) {
+            return
+        }
+        privacyShowing = true
+        suspendAdRequests()
+        UserMessagingPlatform.showPrivacyOptionsForm(activity) { error ->
+            if (error != null) Log.w("UniversalAds", "UMP privacy options error: ${error.errorCode}")
+            finishPrivacyFlow(activity)
         }
     }
 
     @Synchronized
-    private fun initializeSdk(activity: Activity) {
+    private fun initializeSdk(context: Context) {
         if (initialized) return
         initialized = true
         Log.i("UniversalAds", "Mobile Ads initialization started")
         scope.launch {
             MobileAds.initialize(
-                activity.applicationContext,
+                context.applicationContext,
                 InitializationConfig.Builder(config.appId).build()
             ) {
-                Log.i("UniversalAds", "Mobile Ads initialization completed")
-                mutableReady.value = true
-                activity.runOnUiThread {
-                    preloadInterstitial()
-                    preloadRewarded()
-                    preloadAppOpen()
-                    preloadRewardedInterstitial()
+                mainHandler.post {
+                    Log.i("UniversalAds", "Mobile Ads initialization completed")
+                    mutableReady.value = true
+                    preloadEligibleAds()
                 }
             }
         }
+    }
+
+    private fun preloadEligibleAds() {
+        preloadInterstitial()
+        preloadRewarded()
+        preloadAppOpen()
+        preloadRewardedInterstitial()
     }
 
     /**
@@ -164,7 +199,7 @@ object AdMobRuntime {
         ) {
             return false
         }
-        if (!UserMessagingPlatform.getConsentInformation(activity).canRequestAds()) return false
+        if (!canRequestAds(activity)) return false
         val now = SystemClock.elapsedRealtime()
         interstitialFrequency.recordBreak()
         if (interstitial != null && now - interstitialLoadedAt >= INTERSTITIAL_CACHE_MS) interstitial = null
@@ -248,7 +283,7 @@ object AdMobRuntime {
         ) {
             return false
         }
-        if (!UserMessagingPlatform.getConsentInformation(activity).canRequestAds()) return false
+        if (!canRequestAds(activity)) return false
         if (rewarded != null && SystemClock.elapsedRealtime() - rewardedLoadedAt >= INTERSTITIAL_CACHE_MS) {
             rewarded = null
         }
@@ -309,12 +344,13 @@ object AdMobRuntime {
     }
 
     fun onHostResumed(activity: Activity) {
+        start(activity)
         preloadRewardedInterstitial()
         if (!config.appOpenEnabled) return
         val allowed = mutableReady.value && !privacyShowing && !interstitialShowing && !rewardedShowing &&
             !rewardedInterstitial.blocksFullScreen() &&
             !activity.isFinishing && !activity.isDestroyed &&
-            UserMessagingPlatform.getConsentInformation(activity).canRequestAds()
+            canRequestAds(activity)
         appOpen.onForeground(activity, allowed, config.appOpenId)
         preloadAppOpen()
     }
@@ -335,29 +371,36 @@ object AdMobRuntime {
         }
         val context = consentContext ?: return
         if (!mutableReady.value || !config.interstitialEnabled || privacyShowing ||
-            !UserMessagingPlatform.getConsentInformation(context).canRequestAds() || loadingInterstitial || interstitial != null || interstitialShowing
+            !canRequestAds(context) || loadingInterstitial || interstitial != null || interstitialShowing
         ) {
             return
         }
         loadingInterstitial = true
+        val requestGeneration = consentState.value.generation
         Log.i("UniversalAds", "Interstitial request; mode=${config.mode}")
         InterstitialAd.load(
             AdRequest.Builder(config.interstitialId).build(),
             object : AdLoadCallback<InterstitialAd> {
                 override fun onAdLoaded(ad: InterstitialAd) {
                     mainHandler.post {
-                        interstitial = ad
-                        interstitialLoadedAt = SystemClock.elapsedRealtime()
-                        loadingInterstitial = false
-                        Log.i("UniversalAds", "Interstitial loaded")
+                        if (consentGate.isCurrent(requestGeneration)) {
+                            loadingInterstitial = false
+                            if (canRequestAds(context)) {
+                                interstitial = ad
+                                interstitialLoadedAt = SystemClock.elapsedRealtime()
+                                Log.i("UniversalAds", "Interstitial loaded")
+                            }
+                        }
                     }
                 }
 
                 override fun onAdFailedToLoad(error: LoadAdError) {
                     mainHandler.post {
-                        interstitial = null
-                        loadingInterstitial = false
-                        Log.w("UniversalAds", "Interstitial unavailable: ${error.code}")
+                        if (consentGate.isCurrent(requestGeneration)) {
+                            interstitial = null
+                            loadingInterstitial = false
+                            Log.w("UniversalAds", "Interstitial unavailable: ${error.code}")
+                        }
                     }
                 }
             }
@@ -372,31 +415,36 @@ object AdMobRuntime {
         val context = consentContext ?: return
         if (!mutableReady.value || !config.rewardedEnabled || loadingRewarded ||
             rewarded != null || rewardedShowing ||
-            !UserMessagingPlatform.getConsentInformation(context).canRequestAds()
+            !canRequestAds(context)
         ) {
             return
         }
         loadingRewarded = true
+        val requestGeneration = consentState.value.generation
         Log.i("UniversalAds", "Rewarded request; mode=${config.mode}")
         RewardedAd.load(
             AdRequest.Builder(config.rewardedId).build(),
             object : AdLoadCallback<RewardedAd> {
                 override fun onAdLoaded(ad: RewardedAd) {
                     mainHandler.post {
-                        loadingRewarded = false
-                        if (UserMessagingPlatform.getConsentInformation(context).canRequestAds()) {
-                            rewarded = ad
-                            rewardedLoadedAt = SystemClock.elapsedRealtime()
-                            Log.i("UniversalAds", "Rewarded loaded")
+                        if (consentGate.isCurrent(requestGeneration)) {
+                            loadingRewarded = false
+                            if (canRequestAds(context)) {
+                                rewarded = ad
+                                rewardedLoadedAt = SystemClock.elapsedRealtime()
+                                Log.i("UniversalAds", "Rewarded loaded")
+                            }
                         }
                     }
                 }
 
                 override fun onAdFailedToLoad(error: LoadAdError) {
                     mainHandler.post {
-                        rewarded = null
-                        loadingRewarded = false
-                        Log.w("UniversalAds", "Rewarded unavailable: ${error.code}")
+                        if (consentGate.isCurrent(requestGeneration)) {
+                            rewarded = null
+                            loadingRewarded = false
+                            Log.w("UniversalAds", "Rewarded unavailable: ${error.code}")
+                        }
                     }
                 }
             }
