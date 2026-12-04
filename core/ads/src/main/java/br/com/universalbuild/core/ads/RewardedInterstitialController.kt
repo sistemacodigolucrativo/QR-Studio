@@ -91,7 +91,7 @@ internal class RewardedInterstitialController {
         var accepted = false
         val dialog = AlertDialog.Builder(activity)
             .setTitle(R.string.ri_title)
-            .setMessage(R.string.ri_message)
+            .setMessage(activity.getString(R.string.ri_message, CoinLedger.REWARDED_INTERSTITIAL_COINS))
             .setNegativeButton(R.string.ri_skip) { _, _ -> }
             .setPositiveButton(R.string.ri_watch) { _, _ -> accepted = true }
             .create()
@@ -151,8 +151,17 @@ internal class RewardedInterstitialController {
             override fun onUserEarnedReward(item: RewardItem) {
                 handler.post {
                     if (earned.claim()) {
-                        val result = CoinWallet.get(context).creditReward()
-                        Toast.makeText(context, if (result) R.string.coins_earned else R.string.coins_save_failed, Toast.LENGTH_SHORT).show()
+                        val amount = CoinLedger.REWARDED_INTERSTITIAL_COINS
+                        if (item.amount.toLong() != amount || !item.type.equals("Coin", ignoreCase = true)) {
+                            Log.w("UniversalAds", "Rewarded interstitial reward configuration differs from app promise")
+                        }
+                        val result = CoinWallet.get(context).creditReward(amount)
+                        val message = if (result) {
+                            context.getString(R.string.ri_earned, amount)
+                        } else {
+                            context.getString(R.string.coins_save_failed)
+                        }
+                        Toast.makeText(context, message, Toast.LENGTH_SHORT).show()
                     }
                 }
             }

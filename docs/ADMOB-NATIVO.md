@@ -1,5 +1,10 @@
 # AdMob nativo integrado ao Universal Build
 
+## Ajuste de recompensa — 04/12/2026
+
+Decisão do responsável: Rewarded comum concede 1 Coin; Intersticial Premiado concede 5 Coins após evento de recompensa. Os demais quatro formatos não creditam saldo. A introdução e a confirmação do Intersticial Premiado informam 5 Coins. O ledger aceita um crédito positivo em transação única, verifica overflow e publica somente após persistência; as duas recompensas usam a mesma carteira e a mesma chave local. RewardOnce continua impedindo duplicidade por exibição. O valor prometido pelo app é fixo por formato; a quantidade/tipo enviados pelo SDK não alteram automaticamente a economia. No Intersticial Premiado, divergência do callback em relação a 5 / Coin gera diagnóstico e preserva os 5 Coins prometidos após evento válido. Configurar no painel AdMob a quantidade numérica 5 e o item Coin (não quantidade 1 e item 5Coin); o painel Universal Build não edita a configuração remota do AdMob. Esta configuração externa não foi verificada após a captura. Sem alteração de IDs, frequência, armazenamento, resgates ou gatilhos. CI e homologação do ajuste pendentes. Os registros anteriores de 1 Coin para o Intersticial Premiado são históricos.
+
+
 > **Estado em 04/12/2026:** [progresso e rastreabilidade atualizados](PROGRESSO-IMPLEMENTACOES.md). QR Studio em live com quatro formatos na branch App Open; main somente banner ativo. O responsável confirmou o funcionamento do App Open após instrução de retorno quente. Testes complementares e merges continuam pendentes. Homologação física sempre APK prodRelease assinado, com dispositivo de teste AdMob. Registros datados abaixo preservam o histórico.
 
 O painel salva config/universal-build-admob.json em cada projeto Android. O Gradle valida e converte as opções em BuildConfig e recursos Android.

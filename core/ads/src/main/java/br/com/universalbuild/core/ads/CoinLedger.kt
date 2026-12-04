@@ -9,10 +9,16 @@ class CoinLedger internal constructor(initialBalance: Long, private val persist:
     val balance = mutableBalance.asStateFlow()
 
     @Synchronized
-    internal fun creditReward(): Boolean {
+    internal fun creditReward(amount: Long = REWARDED_COINS): Boolean {
+        if (amount <= 0L) return false
         val current = mutableBalance.value
-        if (current == Long.MAX_VALUE) return false
-        return update(current + 1L)
+        if (current > Long.MAX_VALUE - amount) return false
+        return update(current + amount)
+    }
+
+    internal companion object {
+        const val REWARDED_COINS = 1L
+        const val REWARDED_INTERSTITIAL_COINS = 5L
     }
 
     /** Reserved for future in-app feature redemption; no paid gates are enabled yet. */

@@ -1,5 +1,8 @@
 # Changelog
 
+## [Não lançado] — recompensas diferenciadas (04/12/2026)
+- Rewarded comum +1 Coin; Intersticial Premiado +5 Coins, tela e confirmação sincronizadas, crédito atômico e testes. Configuração AdMob externa precisa de quantidade 5 e item Coin. Sem alteração da carteira persistente ou frequência. CI e homologação pendentes.
+
 ## [Não lançado] — Intersticial premiado (Beta), 04/12/2026
 - Sexto formato opcional, introdução com recusa, alternância e cooldown compartilhados, exclusão de fullscreen, mesma carteira de 1 Coin por callback. Nativo demonstrado; saldo zero anterior e status bar pendentes de investigação. CI e homologação do novo formato pendentes. [Progresso](docs/PROGRESSO-IMPLEMENTACOES.md).
 

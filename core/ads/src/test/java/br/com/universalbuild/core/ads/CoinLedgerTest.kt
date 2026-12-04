@@ -50,4 +50,44 @@ class CoinLedgerTest {
         assertFalse(ledger.creditReward())
         assertEquals(Long.MAX_VALUE, ledger.balance.value)
     }
+
+    @Test
+    fun differentFormatsAccumulateInSameWallet() {
+        var saved = 3L
+        val ledger = CoinLedger(saved) {
+            saved = it
+            true
+        }
+        assertTrue(ledger.creditReward())
+        assertTrue(ledger.creditReward(CoinLedger.REWARDED_INTERSTITIAL_COINS))
+        assertEquals(9L, ledger.balance.value)
+        assertEquals(9L, CoinLedger(saved) { true }.balance.value)
+    }
+
+    @Test
+    fun fiveCoinRewardIsOneAtomicCreditAndDeduplicated() {
+        val once = RewardOnce()
+        var writes = 0
+        val ledger = CoinLedger(0L) {
+            writes++
+            true
+        }
+        repeat(3) {
+            if (once.claim()) ledger.creditReward(CoinLedger.REWARDED_INTERSTITIAL_COINS)
+        }
+        assertEquals(5L, ledger.balance.value)
+        assertEquals(1, writes)
+    }
+
+    @Test
+    fun fiveCoinCreditRejectsOverflowInvalidAmountAndPersistenceFailure() {
+        val nearMax = CoinLedger(Long.MAX_VALUE - 4L) { true }
+        assertFalse(nearMax.creditReward(CoinLedger.REWARDED_INTERSTITIAL_COINS))
+        assertEquals(Long.MAX_VALUE - 4L, nearMax.balance.value)
+        val ledger = CoinLedger(8L) { false }
+        assertFalse(ledger.creditReward(CoinLedger.REWARDED_INTERSTITIAL_COINS))
+        assertFalse(ledger.creditReward(0L))
+        assertFalse(ledger.creditReward(-1L))
+        assertEquals(8L, ledger.balance.value)
+    }
 }

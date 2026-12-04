@@ -6,7 +6,8 @@
     <string name="coins_unavailable">Anúncio indisponível. Tente novamente mais tarde.</string>
     <string name="coins_save_failed">Não foi possível salvar a recompensa.</string>
     <string name="ri_title">Anúncio premiado</string>
-    <string name="ri_message">Assista ao anúncio até a recompensa ser concedida para ganhar 1 Coin. Você pode pular e continuar usando o aplicativo sem perder Coins.</string>
+    <string name="ri_message">Assista ao anúncio até a recompensa ser concedida para ganhar %1$d Coins. Você pode pular e continuar usando o aplicativo sem perder Coins.</string>
+    <string name="ri_earned">Você ganhou %1$d Coins.</string>
     <string name="ri_skip">Pular anúncio</string>
     <string name="ri_watch">Assistir anúncio</string>
 </resources>
