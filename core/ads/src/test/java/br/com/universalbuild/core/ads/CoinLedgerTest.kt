@@ -9,7 +9,10 @@ class CoinLedgerTest {
     @Test
     fun rewardCreditsExactlyOneAndPersists() {
         var saved = 9L
-        val ledger = CoinLedger(saved) { saved = it; true }
+        val ledger = CoinLedger(saved) {
+            saved = it
+            true
+        }
         assertTrue(ledger.creditReward())
         assertEquals(10L, ledger.balance.value)
         assertEquals(10L, CoinLedger(saved) { true }.balance.value)
