@@ -1,5 +1,13 @@
 # Progresso e últimas implementações — ecossistema Universal Build / Base Kotlin / QR Studio
 
+## Atualização de continuidade — 05/12/2026
+
+**Entrada documental vigente — 05/12/2026:** consulte o [Knowledge Handoff mestre](https://github.com/sistemacodigolucrativo/Universal-Build/blob/main/docs/KNOWLEDGE-HANDOFF/00-LEIA-PRIMEIRO.md) e o [prompt autônomo de retomada](https://github.com/sistemacodigolucrativo/Universal-Build/blob/main/docs/KNOWLEDGE-HANDOFF/09-PROMPT-DE-RETOMADA.md). O pacote reúne U/K/Q, requisitos, decisões, backlog, arquitetura, cronologia e evidências; as três main foram consolidadas em 04/12, e os checks pós-merge foram confirmados success em 05/12. As seções antigas deste documento são preservadas como referência histórica; em caso de conflito use o pacote, o código e o estado real do GitHub. Não confundir CI/merge com homologação física ou deploy.
+
+Estado comprovado antes dos commits desta auditoria: cinco gates funcionais pós-merge (K 47390751820/47390752362; Q 47390768522/47390769291; U 47390784889) e três gates de HEAD documental (K 47391172219, Q 47391228954, U 47391302323) concluídos com success. 52/52 blobs core iguais entre K/Q; 13 PRs originais incorporadas, não repetir merges. O último APK PROD de regressão run 47347891127 concluiu success; homologação física das correções, configuração AdMob remota, AAB assinado final, versão Pages e Play ainda pendentes. A documentação mestre contém 36 fontes de origem (34 .md + 2 LICENSE), 209 ocorrências de revisão por caminho, 223 commits históricos da main e 73 branches mapeadas. Consultar 07/10/11/12 para limites, evidências e ordem cronológica. Alterações desta auditoria exclusivamente documentais, sem publicação externa; CI automático dos novos commits pode ser executado pelo GitHub.
+
+---
+
 ## Estado vigente — consolidação nas três main (04/12/2026)
 
 Integração expressamente autorizada pelo responsável. Três PRs consolidadas mescladas por merge commit, com histórico integral preservado. Árvores dos merges idênticas às candidatas aprovadas; 52/52 blobs de core/ iguais entre Base e QR. Os registros de candidatos/PRs abertas abaixo são históricos.
